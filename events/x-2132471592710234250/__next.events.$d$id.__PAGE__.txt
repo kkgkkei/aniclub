@@ -1,28 +1,29 @@
 2:"$Sreact.fragment"
-3:"/aniclub/_next/static/chunks/3u2e3pvcmjm-5.js"
+3:"/aniclub/_next/static/chunks/3-569e13un6or.js"
 4:I[39756,["$3"],"default"]
 5:I[37457,["$3"],"default"]
-c:"/aniclub/_next/static/chunks/0w7u087r9ar6a.js"
-d:I[92540,["$3","$c"],"EventView"]
-e:I[97367,["$3"],"OutletBoundary"]
-f:"$Sreact.suspense"
-12:"ViewportBoundary"
-13:I[97367,["$3"],"$12"]
-14:"MetadataBoundary"
-15:I[97367,["$3"],"$14"]
-16:I[27201,["$3"],"IconMark"]
+c:"/aniclub/_next/static/chunks/409hae2snp5qc.js"
+d:"/aniclub/_next/static/chunks/07h0ra55k9xpb.js"
+e:I[92540,["$3","$c","$d"],"EventView"]
+f:I[97367,["$3"],"OutletBoundary"]
+10:"$Sreact.suspense"
+13:"ViewportBoundary"
+14:I[97367,["$3"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$3"],"$15"]
+17:I[27201,["$3"],"IconMark"]
 7:X
 7:C
 8:X
-b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","main",null,{"id":"main","children":["$","$Ld",null,{"event":{"id":"x-2132471592710234250","title":"新年から始めるアニクラ","description":"新年一発目のアニソンオールDJイベント。当日バーカンもあり。","date":"2027-01-01","openTime":"14:00","closeTime":"","venue":"御徒町KKP","area":"御徒町","price":"¥2,700（1D付／参加表明500円引き）","djs":[],"tags":["アニソン"],"ticketUrl":"","flyerUrl":"/flyers/x-2132471592710234250.jpg","sourceUrl":"https://x.com/yusay_4/status/2132471592710234250","region":"","post":{"text":"【告知】\n\n新年アニソンオールDJイベント\n【新年から始めるアニクラ】\n\n🗓️ :2027/1/1(金)14:00～\n📍 :御徒町KKP\n🎫:2,700円(1D付)\n※参加表明500円引き\n\n新年明けの一発目はアニソンオールDJ\nで幕開けます！\n是非新年はKKPで楽しみましょう😊\n当日バーカンもやります\n\nhttps://neppatix.jp/events/270101\n#新アニ","authorName":"遊聖/ユニットDJ【DOUBLE AXEL】","authorHandle":"yusay_4","authorAvatar":"https://pbs.twimg.com/profile_images/2086301296404082689/dYn-vQ8A_bigger.jpg","createdAt":"2026-12-14T13:43:41.000Z","images":["https://pbs.twimg.com/media/HZgPm9WaMAAgivB.jpg"]},"goingCount":0,"interestedCount":0},"initialAttendees":[],"items":[],"settings":{"amazonTag":"","a8Html":"","moshimoHtml":"","bannerTitle":"","bannerBody":"","bannerUrl":"","bannerImage":""},"pageUrl":"https://kkgkkei.github.io/aniclub/events/x-2132471592710234250/"}]}],[["$","script","script-0",{"src":"/aniclub/_next/static/chunks/0w7u087r9ar6a.js","async":true}]],["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":null,"s":"$8"}}]]
+b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","main",null,{"id":"main","children":["$","$Le",null,{"event":{"id":"x-2132471592710234250","title":"新年から始めるアニクラ","description":"新年一発目のアニソンオールDJイベント。当日バーカンもあり。","date":"2027-01-01","openTime":"14:00","closeTime":"","venue":"御徒町KKP","area":"御徒町","price":"¥2,700（1D付／参加表明500円引き）","djs":[],"tags":["アニソン"],"ticketUrl":"","flyerUrl":"/flyers/x-2132471592710234250.jpg","sourceUrl":"https://x.com/yusay_4/status/2132471592710234250","region":"","post":{"text":"【告知】\n\n新年アニソンオールDJイベント\n【新年から始めるアニクラ】\n\n🗓️ :2027/1/1(金)14:00～\n📍 :御徒町KKP\n🎫:2,700円(1D付)\n※参加表明500円引き\n\n新年明けの一発目はアニソンオールDJ\nで幕開けます！\n是非新年はKKPで楽しみましょう😊\n当日バーカンもやります\n\nhttps://neppatix.jp/events/270101\n#新アニ","authorName":"遊聖/ユニットDJ【DOUBLE AXEL】","authorHandle":"yusay_4","authorAvatar":"https://pbs.twimg.com/profile_images/2086301296404082689/dYn-vQ8A_bigger.jpg","createdAt":"2026-12-14T13:43:41.000Z","images":["https://pbs.twimg.com/media/HZgPm9WaMAAgivB.jpg"]},"goingCount":0,"interestedCount":0},"initialAttendees":[],"items":[],"settings":{"amazonTag":"","a8Html":"","moshimoHtml":"","bannerTitle":"","bannerBody":"","bannerUrl":"","bannerImage":""},"pageUrl":"https://kkgkkei.github.io/aniclub/events/x-2132471592710234250/"}]}],[["$","script","script-0",{"src":"/aniclub/_next/static/chunks/409hae2snp5qc.js","async":true}],["$","script","script-1",{"src":"/aniclub/_next/static/chunks/07h0ra55k9xpb.js","async":true}]],["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":null,"s":"$8"}}]]
 9:[["children",{"s":{"n":"id","t":"d","k":"x-2132471592710234250","s":[]},"h":131168,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@a","v":"$7","s":"$8"},"c":"$Qb"}]]
 1:[["children",{"s":"events","h":262208,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@6","v":"$7","s":"$8"},"c":"$Q9"}]]
-0:{"t":{"t":{"s":"","h":262164,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0c0b10"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"新年から始めるアニクラ｜Aniclubcal"}],["$","meta","1",{"name":"description","content":"1月1日（金） 御徒町 御徒町KKP"}],["$","meta","2",{"name":"application-name","content":"Aniclubcal"}],["$","link","3",{"rel":"manifest","href":"/aniclub/manifest.webmanifest"}],["$","meta","4",{"property":"og:title","content":"新年から始めるアニクラ｜Aniclubcal"}],["$","meta","5",{"property":"og:description","content":"1月1日（金） 御徒町 御徒町KKP"}],["$","meta","6",{"property":"og:image","content":"https://kkgkkei.github.io/aniclub/flyers/x-2132471592710234250.jpg"}],["$","meta","7",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","8",{"name":"twitter:title","content":"Aniclubcal"}],["$","meta","9",{"name":"twitter:description","content":"アニソン・ボカロ・VTuber系クラブイベントのカレンダー。"}],["$","meta","10",{"name":"twitter:image","content":"https://kkgkkei.github.io/aniclub/og.png"}],["$","link","11",{"rel":"icon","href":"/aniclub/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","12",{"rel":"icon","href":"/aniclub/icon.svg?icon.2kdiwjxzg04ai.svg","sizes":"any","type":"image/svg+xml"}],["$","$L16","13",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@17","v":null,"s":"$8"}},"u":"$@18","b":"gcUPFylfrGdjCqIV4qr80"}
-10:null
-18:true
+0:{"t":{"t":{"s":"","h":262164,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0c0b10"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"新年から始めるアニクラ｜animeclubch_"}],["$","meta","1",{"name":"description","content":"1月1日（金） 御徒町 御徒町KKP"}],["$","meta","2",{"name":"application-name","content":"animeclubch_"}],["$","link","3",{"rel":"manifest","href":"/aniclub/manifest.webmanifest"}],["$","meta","4",{"property":"og:title","content":"新年から始めるアニクラ｜animeclubch_"}],["$","meta","5",{"property":"og:description","content":"1月1日（金） 御徒町 御徒町KKP"}],["$","meta","6",{"property":"og:image","content":"https://kkgkkei.github.io/aniclub/flyers/x-2132471592710234250.jpg"}],["$","meta","7",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","8",{"name":"twitter:title","content":"animeclubch_"}],["$","meta","9",{"name":"twitter:description","content":"アニソン・ボカロ・VTuber系クラブイベントのカレンダー。"}],["$","meta","10",{"name":"twitter:image","content":"https://kkgkkei.github.io/aniclub/og.png"}],["$","link","11",{"rel":"icon","href":"/aniclub/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","12",{"rel":"icon","href":"/aniclub/icon.svg?icon.2kdiwjxzg04ai.svg","sizes":"any","type":"image/svg+xml"}],["$","$L17","13",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@18","v":null,"s":"$8"}},"u":"$@19","b":"sCLuzT-rFWd3tMc-T2mxU"}
+11:null
+19:true
 8:300
 8:C
 a:"$undefined"
 6:"$undefined"
-17:"$undefined"
-11:"$undefined"
+18:"$undefined"
+12:"$undefined"

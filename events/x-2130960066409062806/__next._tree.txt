@@ -1,7 +1,7 @@
-:HL["/aniclub/_next/static/chunks/2ztpr8o18ic6-.css","style"]
+:HL["/aniclub/_next/static/chunks/43k30a7oletfs.css","style"]
 :HL["/aniclub/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"id","t":"d","k":"x-2130960066409062806","s":[]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"events","h":262208,"c":"$Q2"}]]
-0:{"b":"gcUPFylfrGdjCqIV4qr80","t":{"t":{"s":"","h":262164,"c":"$Q1"}}}
+0:{"b":"sCLuzT-rFWd3tMc-T2mxU","t":{"t":{"s":"","h":262164,"c":"$Q1"}}}
