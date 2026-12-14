@@ -1,5 +1,5 @@
-:HL["/aniclub/_next/static/chunks/20si_ue_3vs36.css","style"]
+:HL["/aniclub/_next/static/chunks/0rno1t2joty5q.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
-0:{"b":"sFucEFwAENn-WRZkQoNWb","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
+0:{"b":"Qnh2NtfDNPVp59yHu0O03","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
