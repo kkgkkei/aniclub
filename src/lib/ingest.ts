@@ -1,4 +1,5 @@
 import { REGIONS, isRegion, type Region } from "./regions";
+import { findVenue, isUnknownVenue, normalizeVenue } from "./venue";
 
 /** One event as accepted by `npm run ingest`. See docs/ingest.md. */
 export type IngestPost = {
@@ -127,6 +128,16 @@ export function parseIngest(input: unknown): { events: IngestEvent[]; errors: st
     }
     const idRaw = text(e.id ?? e.slug, 80);
     if (idRaw && !/^[A-Za-z0-9_-]{1,80}$/.test(idRaw)) errors.push(name + ": id/slug は英数字・_・- のみです");
+    // Venue: tidy the given one; when missing or vague, recover it from the post text if the text names it.
+    let venue = normalizeVenue(text(e.venue, 120));
+    let area = text(e.area, 40);
+    if (isUnknownVenue(venue) && post?.text) {
+      const hit = findVenue([{ label: "post", text: post.text }]);
+      if (hit) {
+        venue = hit.venue;
+        if (!area) area = hit.area;
+      } else if (!venue) venue = "";
+    }
     const sid = statusIdOf(sourceUrl);
     events.push({
       id: idRaw || (sid ? "x-" + sid : ""),
@@ -134,8 +145,8 @@ export function parseIngest(input: unknown): { events: IngestEvent[]; errors: st
       date,
       openTime,
       closeTime,
-      venue: text(e.venue, 120),
-      area: text(e.area, 40),
+      venue,
+      area,
       region: isRegion(regionRaw) ? regionRaw : "",
       price: text(e.price, 160),
       description: text(e.description, 800),

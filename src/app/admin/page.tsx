@@ -1,6 +1,7 @@
 import { AdminConsole, AdminLogin } from "@/components/admin-console";
 import { isAdmin } from "@/lib/auth";
 import { databaseKind, getSettings, listAffiliateItems, listEvents } from "@/lib/db";
+import { listSubmissions } from "@/lib/submissions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,5 +13,6 @@ export default async function AdminPage() {
     listAffiliateItems(),
     getSettings(),
   ]);
-  return <AdminConsole events={events} items={items} settings={settings} driver={databaseKind()} />;
+  const submissions = await listSubmissions();
+  return <AdminConsole events={events} items={items} settings={settings} submissions={submissions} driver={databaseKind()} />;
 }

@@ -9,6 +9,7 @@ import { withSuggestedItems } from "@/lib/affiliate-suggest";
 import { PostCard } from "@/components/post-card";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
+import { EventRelatedGoods, goodsSectionForEvent } from "@/components/related-goods";
 import { formatTimeRange, googleCalendarUrl, shareText, todayJst } from "@/lib/format";
 import { isPreviewBuild, withBase } from "@/lib/paths";
 import type { AffiliateItem, Attendee, EventRecord, Settings } from "@/lib/types";
@@ -28,6 +29,7 @@ export function EventView({
 }) {
   const rsvp = useRsvp();
   const attendees = rsvp.attendees[event.id] ?? initialAttendees;
+  const goodsSection = goodsSectionForEvent(event);
   const ended = event.date < todayJst();
   const share = shareText({
     title: event.title,
@@ -156,6 +158,7 @@ export function EventView({
         ) : null}
 
         <AffiliateCards items={withSuggestedItems(items, event)} amazonTag={settings.amazonTag} />
+        {goodsSection ? <EventRelatedGoods sectionId={goodsSection} amazonTag={settings.amazonTag} /> : null}
       </div>
       <PromoBanner settings={settings} />
       <HtmlAds settings={settings} />

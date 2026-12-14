@@ -3,6 +3,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { AffiliateDraft, AffiliateItem, EventRecord, Settings } from "@/lib/types";
+import { AdminSubmissions } from "@/components/admin-submissions";
+import type { Submission } from "@/lib/submissions";
 
 type Draft = {
   id: string | null;
@@ -94,11 +96,13 @@ export function AdminConsole({
   events,
   items,
   settings,
+  submissions = [],
   driver,
 }: {
   events: EventRecord[];
   items: AffiliateItem[];
   settings: Settings;
+  submissions?: Submission[];
   driver: "sqlite" | "postgres";
 }) {
   const router = useRouter();
@@ -267,6 +271,8 @@ export function AdminConsole({
           </button>
         </form>
       </section>
+
+      <AdminSubmissions submissions={submissions} />
 
       <div className="mt-6 flex items-center justify-between">
         <h2 className="font-display text-2xl">イベント</h2>

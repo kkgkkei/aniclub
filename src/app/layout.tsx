@@ -3,6 +3,7 @@ import { JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { HeaderAuth } from "@/components/auth-badge";
+import { MyBadge } from "@/components/my-badge";
 import { RsvpProvider } from "@/components/rsvp-provider";
 import { isPreviewBuild, withBase } from "@/lib/paths";
 
@@ -79,7 +80,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   {"// anison club calendar"}
                 </span>
               </Link>
-              <HeaderAuth />
+              <div className="flex items-center gap-2">
+                <MyBadge />
+                <HeaderAuth />
+              </div>
             </div>
           </header>
           {isPreviewBuild() ? (
@@ -96,6 +100,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Aniclubcal のイベント情報は X の告知ポストをもとに掲載しています。内容は変わることがあるため、各イベントページの「出典」と主催者の告知をご確認ください。
             </p>
             <p className="flex flex-wrap gap-x-4 gap-y-2">
+              <Link className="underline decoration-white/30 underline-offset-4" href="/submit">
+                イベント追加依頼
+              </Link>
+              <Link className="underline decoration-white/30 underline-offset-4" href="/my">
+                MY LIST（JOIN/CHECK）
+              </Link>
               <a className="underline decoration-white/30 underline-offset-4" href={withBase("/calendar.ics")}>
                 カレンダーを購読（.ics）
               </a>

@@ -1,9 +1,11 @@
 "use client";
+import Link from "next/link";
 
 import { Fragment, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { EventCard } from "@/components/event-card";
 import { RelatedGoods } from "@/components/related-goods";
+import { useRsvp } from "@/components/rsvp-provider";
 import {
   addMonths,
   cn,
@@ -37,6 +39,8 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
   const area = params.get("area") ?? "";
   const tag = params.get("tag") ?? "";
   const dj = params.get("dj") ?? "";
+  const mineOnly = params.get("mine") === "1";
+  const { mine } = useRsvp();
   const key = monthKey(month.year, month.month);
   // Past events are hidden from the default list; browsing a past month or the toggle shows them.
   const includePast = showPast || key < today.slice(0, 7);
@@ -77,13 +81,14 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
   const filtered = useMemo(() => {
     const query = norm(dj);
     return upcoming.filter((event) => {
-      if (region && eventRegion(event) !== region) return false;
+      if (region && !mineOnly && eventRegion(event) !== region) return false;
       if (area && event.area !== area) return false;
       if (tag && !event.tags.includes(tag)) return false;
       if (query && !event.djs.some((name) => norm(name).includes(query))) return false;
+      if (mineOnly && !mine[event.id]) return false;
       return true;
     });
-  }, [area, dj, upcoming, region, tag]);
+  }, [area, dj, upcoming, region, tag, mineOnly, mine]);
 
   const inMonth = filtered.filter((event) => event.date.startsWith(key));
   const visible = selectedDay.startsWith(key)
@@ -92,7 +97,7 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
   const counts = new Map<string, number>();
   for (const event of inMonth) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
   const cells = monthMatrix(month.year, month.month);
-  const filtersOn = Boolean(area || tag || dj || region || showPast);
+  const filtersOn = Boolean(area || tag || dj || region || showPast || mineOnly);
 
   function push(next: Record<string, string | null>) {
     const query = new URLSearchParams(params.toString());
@@ -183,6 +188,14 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
           ))}
           <button
             type="button"
+            className={cn("chip !min-h-10 text-sm", mineOnly && "on-tag")}
+            aria-pressed={mineOnly}
+            onClick={() => push({ mine: mineOnly ? null : "1" })}
+          >
+            JOIN/CHECKのみ
+          </button>
+          <button
+            type="button"
             className={cn("chip !min-h-10 text-sm", showPast && "on-tag")}
             aria-pressed={showPast}
             onClick={() => push({ past: showPast ? null : "1" })}
@@ -260,7 +273,7 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
               <button
                 type="button"
                 className="btn btn-line mt-5"
-                onClick={() => push({ region: "all", area: null, tag: null, dj: null, day: null, past: null })}
+                onClick={() => push({ region: "all", area: null, tag: null, dj: null, day: null, past: null, mine: null })}
               >
                 条件をクリア
               </button>
@@ -280,6 +293,11 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
             {visible.length > 0 && visible.length <= 4 ? <RelatedGoods amazonTag={amazonTag} /> : null}
           </div>
         )}
+        <p className="mt-6 text-center text-sm">
+          <Link className="underline decoration-white/30 underline-offset-4" href="/submit">
+            ＋ イベント追加依頼（ポストURLを貼るだけ）
+          </Link>
+        </p>
       </section>
     </div>
   );

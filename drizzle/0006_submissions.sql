@@ -1,0 +1,28 @@
+-- Event add requests sent from /submit (an X post URL). Reviewed in /admin before publishing.
+CREATE TABLE IF NOT EXISTS submissions (
+  id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'pending',
+  source_url TEXT NOT NULL DEFAULT '',
+  post_text TEXT NOT NULL DEFAULT '',
+  post_author_name TEXT NOT NULL DEFAULT '',
+  post_author_handle TEXT NOT NULL DEFAULT '',
+  post_created_at TEXT NOT NULL DEFAULT '',
+  post_images TEXT NOT NULL DEFAULT '[]',
+  title TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  event_date TEXT NOT NULL DEFAULT '',
+  open_time TEXT NOT NULL DEFAULT '',
+  close_time TEXT NOT NULL DEFAULT '',
+  venue TEXT NOT NULL DEFAULT '',
+  area TEXT NOT NULL DEFAULT '',
+  price TEXT NOT NULL DEFAULT '',
+  djs TEXT NOT NULL DEFAULT '[]',
+  tags TEXT NOT NULL DEFAULT '[]',
+  ticket_url TEXT NOT NULL DEFAULT '',
+  flyer_url TEXT NOT NULL DEFAULT '',
+  submitter_handle TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  event_id TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
