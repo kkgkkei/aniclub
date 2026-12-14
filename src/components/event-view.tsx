@@ -4,9 +4,10 @@ import Link from "next/link";
 import { FlyerFull } from "@/components/flyer";
 import { regionOf } from "@/lib/regions";
 import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
+import { AttendeeGroups } from "@/components/attendees";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
-import { formatTimeRange, googleCalendarUrl, posterPalette, shareText, todayJst, xProfileUrl } from "@/lib/format";
+import { formatTimeRange, googleCalendarUrl, shareText, todayJst } from "@/lib/format";
 import { isPreviewBuild, withBase } from "@/lib/paths";
 import type { AffiliateItem, Attendee, EventRecord, Settings } from "@/lib/types";
 
@@ -105,7 +106,7 @@ export function EventView({
               initial={{ going: event.goingCount, interested: event.interestedCount }}
             />
           </div>
-          <AttendeeList attendees={attendees} />
+          <AttendeeGroups attendees={attendees} />
         </div>
 
         {event.description ? <p className="mt-6 whitespace-pre-wrap leading-relaxed text-[#f7f4ef]">{event.description}</p> : null}
@@ -152,44 +153,5 @@ export function EventView({
       <PromoBanner settings={settings} />
       <HtmlAds settings={settings} />
     </article>
-  );
-}
-
-function AttendeeList({ attendees }: { attendees: Attendee[] }) {
-  if (!attendees.length) {
-    return <p className="mt-4 text-sm text-[#d5d0e0]">まだ参加表明はありません。最初の一人になりませんか。</p>;
-  }
-  return (
-    <ul className="mt-4 space-y-2">
-      {attendees.map((person, index) => {
-        const [glow] = posterPalette(person.nickname);
-        return (
-          <li key={`${person.nickname}-${person.createdAt}-${index}`} className="flex items-center gap-3">
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full font-display text-lg text-[#1a0a12]"
-              style={{ background: glow }}
-              aria-hidden
-            >
-              {Array.from(person.nickname)[0]}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate">{person.nickname}</span>
-              {person.xHandle ? (
-                <a className="text-sm text-[#b8fff8] underline decoration-white/20 underline-offset-4" href={xProfileUrl(person.xHandle)}>
-                  @{person.xHandle}
-                </a>
-              ) : null}
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                person.status === "going" ? "bg-[#ff4d88] text-[#1a0a12]" : "bg-[#6ff6ea] text-[#06221f]"
-              }`}
-            >
-              {person.status === "going" ? "行く" : "気になる"}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

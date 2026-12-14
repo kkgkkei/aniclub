@@ -1,15 +1,21 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { loginHref } from "@/lib/login-href";
 import type { Attendee, Counts, MineRsvp, RsvpStatus } from "@/lib/types";
 
 type Profile = { nickname: string; xHandle: string };
+
+type AuthUser = { name: string; username: string; image: string };
+type Auth = { ready: boolean; enabled: boolean; user: AuthUser | null };
 
 type Sheet = { eventId: string; status: RsvpStatus } | null;
 
 type RsvpContextValue = {
   ready: boolean;
   profile: Profile | null;
+  auth: Auth;
+  logout: () => void;
   mine: Record<string, MineRsvp>;
   counts: Record<string, Counts>;
   attendees: Record<string, Attendee[]>;
@@ -48,6 +54,8 @@ function previewState(rows: MineRsvp[]) {
       {
         nickname: row.nickname,
         xHandle: row.xHandle,
+        avatarUrl: row.avatarUrl ?? "",
+        verified: false,
         status: row.status,
         createdAt: "",
       },
@@ -65,6 +73,7 @@ export function useRsvp() {
 export function RsvpProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [auth, setAuth] = useState<Auth>({ ready: false, enabled: false, user: null });
   const [mine, setMine] = useState<Record<string, MineRsvp>>({});
   const [counts, setCounts] = useState<Record<string, Counts>>({});
   const [attendees, setAttendees] = useState<Record<string, Attendee[]>>({});
@@ -100,10 +109,23 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
         setMine(stored.mine);
         setCounts(stored.counts);
         setAttendees(stored.attendees);
+        setAuth({ ready: true, enabled: false, user: null });
         setReady(true);
       });
       return;
     }
+    if (new URLSearchParams(window.location.search).get("login") === "failed") {
+      queueMicrotask(() => setToast("Xログインに失敗しました。もう一度お試しください。"));
+      const url = new URL(window.location.href);
+      url.searchParams.delete("login");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+    fetch("/api/auth/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { enabled?: boolean; user?: AuthUser | null } | null) =>
+        setAuth({ ready: true, enabled: Boolean(data?.enabled), user: data?.user ?? null }),
+      )
+      .catch(() => setAuth({ ready: true, enabled: false, user: null }));
     fetch("/api/rsvp/mine", { headers: { "x-browser-token": token } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { rsvps?: MineRsvp[] } | null) => {
@@ -203,11 +225,19 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
   const value: RsvpContextValue = {
       ready,
       profile,
+      auth,
+      logout() {
+        void fetch("/api/auth/logout", { method: "POST" }).finally(() => window.location.reload());
+      },
       mine,
       counts,
       attendees,
       pendingId,
       act(eventId, status) {
+        if (auth.user) {
+          void send(eventId, status, { nickname: auth.user.name, xHandle: auth.user.username });
+          return;
+        }
         if (!profile?.nickname) {
           openSheet(eventId, status);
           return;
@@ -295,6 +325,11 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
               {sheet.status === "going" ? "行く" : "気になる"}
             </p>
             <p className="mt-1 text-sm text-[#d5d0e0]">ニックネームだけ。ログインは不要です。</p>
+            {auth.enabled ? (
+              <a href={loginHref()} className="btn btn-line mt-3 w-full">
+                𝕏 でログイン（次から入力不要・アイコン表示）
+              </a>
+            ) : null}
             <label className="mt-4 block">
               <span className="label">ニックネーム</span>
               <input className="field" value={nick} onChange={(event) => setNick(event.target.value)} maxLength={24} required autoFocus />

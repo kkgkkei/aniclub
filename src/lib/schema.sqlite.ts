@@ -39,6 +39,7 @@ export const rsvps = sqliteTable(
     browserToken: text("browser_token").notNull(),
     nickname: text("nickname").notNull(),
     xHandle: text("x_handle").notNull().default(""),
+    avatarUrl: text("avatar_url").notNull().default(""),
     status: text("status").notNull(),
     createdAt: text("created_at").notNull(),
   },

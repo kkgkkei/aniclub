@@ -75,3 +75,13 @@ Next.js、Drizzle ORM、ローカルは libSQL（SQLite ファイル）、本番
 - シードは `SEED_VERSION` ごとに1回だけ、まだ無い ID のイベントを追加します。`/admin` で追加・編集・削除したものは、ビルドで消えたり上書きされたりしません。
 - 新しいイベントを足すときは `real-events.ts` に追記し、`SEED_VERSION` を変えてください。
 - `drizzle/0001_real_events.sql` は `source_url` 列を追加し、旧サンプル（`sample-*`）のイベント・参加表明・広告枠を削除します。
+
+## Xでログイン（任意）
+
+`X_CLIENT_ID` と `AUTH_SECRET` が両方あるときだけ、ヘッダーに「Xでログイン」が出ます（OAuth 2.0 + PKCE、scope: `users.read tweet.read`。外部の認証ライブラリは使っていません）。
+
+- X Developer Portal で Web App（Confidential client）を作り、Callback URL に `<サイトURL>/api/auth/callback/twitter` を登録します。
+- 環境変数: `X_CLIENT_ID` / `X_CLIENT_SECRET` / `AUTH_SECRET`（`openssl rand -base64 32` など32文字以上）。
+- ログイン中の参加表明は、Xの表示名・@ID・アイコンをセッションから保存します（入力不要）。ログインしない場合は従来どおりニックネーム＋任意のX IDで参加でき、入力内容は端末に記憶されます。
+- 参加者アイコン: ログインユーザーはXのプロフィール画像、X IDを入れたゲストは unavatar.io、IDなしは頭文字の丸。
+- GitHub Pages のプレビュー版ではログインは使えません（ボタンは非表示）。

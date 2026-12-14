@@ -1,6 +1,7 @@
 import { rateKey } from "@/lib/auth";
 import { consumeRate, deleteRsvp, upsertRsvp } from "@/lib/db";
 import { jsonError, readJson } from "@/lib/http";
+import { sessionUser, userToken } from "@/lib/xauth";
 import { clientIp, parseHandle, parseNickname, parseStatus, parseToken, sameOrigin } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
@@ -23,15 +24,17 @@ export async function POST(request: Request) {
   if (String(record.company_website ?? "").trim()) {
     return Response.json({ ok: true, ignored: true });
   }
-  const token = parseToken(request.headers.get("x-browser-token"));
+  const user = sessionUser(request);
+  const token = user ? userToken(user) : parseToken(request.headers.get("x-browser-token"));
   const status = parseStatus(record.status);
   const eventId = String(record.eventId ?? "");
   if (!token || !status || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) {
     return jsonError("入力を確認してください。", 400);
   }
-  const nickname = parseNickname(record.nickname);
+  // Signed in with X: name, @handle and avatar come from the session, never from the request body.
+  const nickname = user ? { nickname: user.name } : parseNickname(record.nickname);
   if ("error" in nickname) return jsonError(nickname.error, 400);
-  const handle = parseHandle(record.xHandle);
+  const handle = user ? { xHandle: user.username } : parseHandle(record.xHandle);
   if ("error" in handle) return jsonError(handle.error, 400);
   const saved = await upsertRsvp({
     eventId,
@@ -39,6 +42,7 @@ export async function POST(request: Request) {
     status,
     nickname: nickname.nickname,
     xHandle: handle.xHandle,
+    avatarUrl: user?.image ?? "",
   });
   if (!saved) return jsonError("イベントが見つかりません。", 404);
   return Response.json({ ok: true, status, ...saved });
@@ -53,7 +57,8 @@ export async function DELETE(request: Request) {
   if (String(record.company_website ?? "").trim()) {
     return Response.json({ ok: true, ignored: true });
   }
-  const token = parseToken(request.headers.get("x-browser-token"));
+  const user = sessionUser(request);
+  const token = user ? userToken(user) : parseToken(request.headers.get("x-browser-token"));
   const eventId = String(record.eventId ?? "");
   if (!token || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) return jsonError("入力を確認してください。", 400);
   const saved = await deleteRsvp(eventId, token);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+import { HeaderAuth } from "@/components/auth-badge";
 import { RsvpProvider } from "@/components/rsvp-provider";
 import { isPreviewBuild, withBase } from "@/lib/paths";
 
@@ -78,12 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   {"// anison club calendar"}
                 </span>
               </Link>
-              <a
-                href="https://x.com/shgnzr"
-                className="inline-flex h-11 items-center rounded-full border border-white/15 px-3 text-sm"
-              >
-                @shgnzr
-              </a>
+              <HeaderAuth />
             </div>
           </header>
           {isPreviewBuild() ? (

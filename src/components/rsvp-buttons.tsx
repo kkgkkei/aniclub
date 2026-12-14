@@ -87,13 +87,15 @@ export function RsvpButtons({
       </p>
       {status ? (
         <div className="mt-1 flex justify-center gap-3 text-sm">
-          <button
-            type="button"
-            className="min-h-11 px-2 text-[#d5d0e0] underline decoration-white/30 underline-offset-4"
-            onClick={() => rsvp.editProfile(eventId, status)}
-          >
-            名前を変更
-          </button>
+          {rsvp.auth.user ? null : (
+            <button
+              type="button"
+              className="min-h-11 px-2 text-[#d5d0e0] underline decoration-white/30 underline-offset-4"
+              onClick={() => rsvp.editProfile(eventId, status)}
+            >
+              名前を変更
+            </button>
+          )}
           <button
             type="button"
             className="min-h-11 px-2 text-[#ffb4c8] underline decoration-[#ffb4c8]/40 underline-offset-4"

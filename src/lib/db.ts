@@ -11,6 +11,7 @@ import type {
   AffiliateDraft,
   AffiliateItem,
   Attendee,
+  Face,
   Counts,
   EventDraft,
   EventRecord,
@@ -267,6 +268,8 @@ function mapAttendee(row: any): Attendee {
   return {
     nickname: row.nickname,
     xHandle: row.xHandle ?? "",
+    avatarUrl: row.avatarUrl ?? "",
+    verified: String(row.browserToken ?? "").startsWith("x-"),
     status: row.status === "interested" ? "interested" : "going",
     createdAt: row.createdAt,
   };
@@ -374,7 +377,35 @@ export async function listEvents() {
     ctx.db.select().from(ctx.s.events).orderBy(asc(ctx.s.events.eventDate), asc(ctx.s.events.openTime)),
     countMap(ctx),
   ]);
-  return rows.map((row: any) => mapEvent(row, counts.get(row.id) ?? { going: 0, interested: 0 }));
+  const faces = await faceMap(ctx);
+  return rows.map((row: any) => ({
+    ...mapEvent(row, counts.get(row.id) ?? { going: 0, interested: 0 }),
+    faces: faces.get(row.id) ?? [],
+  }));
+}
+
+async function faceMap(ctx: Ctx) {
+  const rows = await ctx.db
+    .select({
+      eventId: ctx.s.rsvps.eventId,
+      nickname: ctx.s.rsvps.nickname,
+      xHandle: ctx.s.rsvps.xHandle,
+      avatarUrl: ctx.s.rsvps.avatarUrl,
+      status: ctx.s.rsvps.status,
+      createdAt: ctx.s.rsvps.createdAt,
+    })
+    .from(ctx.s.rsvps)
+    .orderBy(asc(ctx.s.rsvps.createdAt));
+  const map = new Map<string, Face[]>();
+  for (const status of ["going", "interested"]) {
+    for (const row of rows) {
+      if (row.status !== status) continue;
+      const list = map.get(row.eventId) ?? [];
+      if (list.length < 4) list.push({ nickname: row.nickname, xHandle: row.xHandle ?? "", avatarUrl: row.avatarUrl ?? "" });
+      map.set(row.eventId, list);
+    }
+  }
+  return map;
 }
 
 export async function getEvent(id: string) {
@@ -527,6 +558,7 @@ export async function upsertRsvp(input: {
   token: string;
   nickname: string;
   xHandle: string;
+  avatarUrl?: string;
   status: RsvpStatus;
 }) {
   const ctx = await getCtx();
@@ -543,6 +575,7 @@ export async function upsertRsvp(input: {
       browserToken: input.token,
       nickname: input.nickname,
       xHandle: input.xHandle,
+      avatarUrl: input.avatarUrl ?? "",
       status: input.status,
       createdAt: new Date().toISOString(),
     })
@@ -551,6 +584,7 @@ export async function upsertRsvp(input: {
       set: {
         nickname: input.nickname,
         xHandle: input.xHandle,
+        avatarUrl: input.avatarUrl ?? "",
         status: input.status,
       },
     });
@@ -573,6 +607,7 @@ export async function listMine(token: string): Promise<MineRsvp[]> {
     status: row.status === "interested" ? "interested" : "going",
     nickname: row.nickname,
     xHandle: row.xHandle ?? "",
+    avatarUrl: row.avatarUrl ?? "",
   }));
 }
 

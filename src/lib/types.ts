@@ -17,11 +17,23 @@ export type EventRecord = {
   sourceUrl: string;
   goingCount: number;
   interestedCount: number;
+  /** A few participants for the avatar stack on list cards. */
+  faces?: Face[];
+};
+
+export type Face = {
+  nickname: string;
+  xHandle: string;
+  avatarUrl: string;
 };
 
 export type Attendee = {
   nickname: string;
   xHandle: string;
+  /** Profile image saved for signed-in X users; empty for guests. */
+  avatarUrl: string;
+  /** True when the person signed in with X (handle is verified). */
+  verified: boolean;
   status: RsvpStatus;
   createdAt: string;
 };
@@ -98,4 +110,5 @@ export type MineRsvp = {
   status: RsvpStatus;
   nickname: string;
   xHandle: string;
+  avatarUrl?: string;
 };

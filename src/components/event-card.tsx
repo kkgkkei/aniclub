@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { FlyerThumb } from "@/components/flyer";
+import { AvatarStack } from "@/components/avatar";
 import { RsvpButtons } from "@/components/rsvp-buttons";
+import { useRsvp } from "@/components/rsvp-provider";
 import { formatDayHeading, formatTimeRange, todayJst } from "@/lib/format";
 import { regionOf } from "@/lib/regions";
 import type { EventRecord } from "@/lib/types";
 
 export function EventCard({ event, eager = false }: { event: EventRecord; eager?: boolean }) {
+  const rsvp = useRsvp();
+  const live = rsvp.attendees[event.id];
+  const faces = live
+    ? [...live.filter((a) => a.status === "going"), ...live.filter((a) => a.status === "interested")].slice(0, 4)
+    : (event.faces ?? []);
+  const counts = rsvp.counts[event.id] ?? { going: event.goingCount, interested: event.interestedCount };
   const ended = event.date < todayJst();
   const place = event.venue || event.area;
   const region = regionOf(event.venue, event.area);
@@ -46,6 +54,11 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
           )}
         </p>
         <div className="mt-auto pt-1.5">
+          {counts.going + counts.interested > 0 ? (
+            <div className="mb-1.5">
+              <AvatarStack people={faces} total={counts.going + counts.interested} />
+            </div>
+          ) : null}
           <RsvpButtons
             compact
             eventId={event.id}
