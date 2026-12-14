@@ -4,11 +4,13 @@ import Link from "next/link";
 import { FlyerThumb } from "@/components/flyer";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { formatDayHeading, formatTimeRange, todayJst } from "@/lib/format";
+import { regionOf } from "@/lib/regions";
 import type { EventRecord } from "@/lib/types";
 
 export function EventCard({ event, eager = false }: { event: EventRecord; eager?: boolean }) {
   const ended = event.date < todayJst();
   const place = event.venue || event.area;
+  const region = regionOf(event.venue, event.area);
   return (
     <article className="rise flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#14121c] shadow-[0_12px_30px_rgba(0,0,0,.3)]">
       <Link href={`/events/${event.id}`} className="block">
@@ -21,7 +23,10 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
         />
       </Link>
       <div className="flex flex-1 flex-col gap-1 p-2.5">
-        <p className="font-num flex flex-wrap items-baseline gap-x-1.5 text-[11px] leading-tight text-[#b8fff8]">
+        <p className="font-num flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight text-[#b8fff8]">
+          {region ? (
+            <span className="rounded border border-[#ffe14a]/50 px-1 py-px text-[10px] font-bold text-[#ffe14a]">{region}</span>
+          ) : null}
           <span>{formatDayHeading(event.date)}</span>
           {event.openTime ? <span className="text-[#d5d0e0]">{formatTimeRange(event.openTime, event.closeTime)}</span> : null}
         </p>

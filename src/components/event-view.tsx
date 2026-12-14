@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FlyerFull } from "@/components/flyer";
+import { regionOf } from "@/lib/regions";
 import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
@@ -62,7 +63,14 @@ export function EventView({
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[#d5d0e0]">会場</dt>
-            <dd className="text-right">{event.venue || "未掲載"}</dd>
+            <dd className="text-right">
+              {regionOf(event.venue, event.area) ? (
+                <span className="mr-2 rounded border border-[#ffe14a]/50 px-1.5 py-px text-xs font-bold text-[#ffe14a]">
+                  {regionOf(event.venue, event.area)}
+                </span>
+              ) : null}
+              {event.venue || "未掲載"}
+            </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[#d5d0e0]">料金</dt>

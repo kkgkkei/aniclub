@@ -13,6 +13,7 @@ import {
   todayJst,
   weekdayIndex,
 } from "@/lib/format";
+import { REGIONS, isRegion, regionOf } from "@/lib/regions";
 import type { EventRecord } from "@/lib/types";
 
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
@@ -27,16 +28,33 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   const today = todayJst();
   const month = parseMonth(params.get("month") ?? undefined, today);
   const selectedDay = params.get("day") ?? "";
+  const regionParam = params.get("region") ?? "";
+  const region = isRegion(regionParam) ? regionParam : "";
   const area = params.get("area") ?? "";
   const tag = params.get("tag") ?? "";
   const dj = params.get("dj") ?? "";
   const key = monthKey(month.year, month.month);
 
+  const regionCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const event of events) {
+      const r = regionOf(event.venue, event.area);
+      if (r) counts.set(r, (counts.get(r) ?? 0) + 1);
+    }
+    return counts;
+  }, [events]);
+  // Finer areas are a secondary filter, shown once a region is picked.
   const areas = useMemo(() => {
-    const found = new Set(events.map((event) => event.area).filter(Boolean));
+    if (!region) return [] as string[];
+    const found = new Set(
+      events
+        .filter((event) => regionOf(event.venue, event.area) === region)
+        .map((event) => event.area)
+        .filter(Boolean),
+    );
     const preferred = ["渋谷", "秋葉原", "新宿", "六本木", "川崎", "沼袋", "代官山", "青山", "御徒町"];
     return [...preferred.filter((item) => found.has(item)), ...[...found].filter((item) => !preferred.includes(item))];
-  }, [events]);
+  }, [events, region]);
   const tags = useMemo(() => {
     const found = new Set(events.flatMap((event) => event.tags));
     const preferred = ["アニソン", "ボカロ", "VTuber", "ゲーム音楽"];
@@ -46,12 +64,13 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   const filtered = useMemo(() => {
     const query = norm(dj);
     return events.filter((event) => {
+      if (region && regionOf(event.venue, event.area) !== region) return false;
       if (area && event.area !== area) return false;
       if (tag && !event.tags.includes(tag)) return false;
       if (query && !event.djs.some((name) => norm(name).includes(query))) return false;
       return true;
     });
-  }, [area, dj, events, tag]);
+  }, [area, dj, events, region, tag]);
 
   const inMonth = filtered.filter((event) => event.date.startsWith(key));
   const visible = selectedDay.startsWith(key)
@@ -60,7 +79,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   const counts = new Map<string, number>();
   for (const event of inMonth) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
   const cells = monthMatrix(month.year, month.month);
-  const filtersOn = Boolean(area || tag || dj);
+  const filtersOn = Boolean(area || tag || dj || region);
 
   function push(next: Record<string, string | null>) {
     const query = new URLSearchParams(params.toString());
@@ -80,22 +99,50 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   return (
     <div className="mx-auto max-w-5xl px-4">
       <div className="sticky top-[60px] z-30 -mx-4 border-b border-white/10 bg-[#0c0b10]/85 px-4 py-2 backdrop-blur-xl">
-        <div className="chip-row">
-          <button type="button" className={cn("chip", !area && "on-area")} onClick={() => push({ area: null })}>
-            すべてのエリア
+        <div className="chip-row" role="group" aria-label="地方で絞る">
+          <button
+            type="button"
+            className={cn("chip", !region && "on-area")}
+            aria-pressed={!region}
+            onClick={() => push({ region: null, area: null })}
+          >
+            すべて
           </button>
-          {areas.map((item) => (
+          {REGIONS.map((item) => (
             <button
               key={item}
               type="button"
-              className={cn("chip", area === item && "on-area")}
-              aria-pressed={area === item}
-              onClick={() => push({ area: area === item ? null : item })}
+              className={cn("chip", region === item && "on-area")}
+              aria-pressed={region === item}
+              onClick={() => push({ region: region === item ? null : item, area: null })}
             >
               {item}
+              <span className="font-num ml-1 text-xs opacity-70">{regionCounts.get(item) ?? 0}</span>
             </button>
           ))}
         </div>
+        {areas.length > 1 ? (
+          <div className="chip-row mt-2" role="group" aria-label="エリアで絞る">
+            <button
+              type="button"
+              className={cn("chip !min-h-9 text-xs", !area && "on-tag")}
+              onClick={() => push({ area: null })}
+            >
+              {region}すべて
+            </button>
+            {areas.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={cn("chip !min-h-9 text-xs", area === item && "on-tag")}
+                aria-pressed={area === item}
+                onClick={() => push({ area: area === item ? null : item })}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="chip-row mt-2">
           <input
             className="h-12 w-36 shrink-0 rounded-[14px] border border-white/15 bg-[#211e2b] px-3 text-base text-[#f7f4ef]"
@@ -190,7 +237,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
               <button
                 type="button"
                 className="btn btn-line mt-5"
-                onClick={() => push({ area: null, tag: null, dj: null, day: null })}
+                onClick={() => push({ region: null, area: null, tag: null, dj: null, day: null })}
               >
                 条件をクリア
               </button>

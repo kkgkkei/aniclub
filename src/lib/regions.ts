@@ -1,0 +1,39 @@
+export const REGIONS = ["関東", "関西", "東北", "九州", "北海道", "沖縄", "その他"] as const;
+export type Region = (typeof REGIONS)[number];
+
+// Matched against the venue and area exactly as the announcement stated them.
+const RULES: [Region, string[]][] = [
+  ["沖縄", ["沖縄", "浦添", "那覇"]],
+  ["北海道", ["北海道", "札幌"]],
+  [
+    "東北",
+    ["青森", "岩手", "宮城", "秋田", "山形", "福島", "仙台", "盛岡"],
+  ],
+  ["九州", ["福岡", "佐賀", "長崎", "熊本", "大分", "宮崎", "鹿児島", "北九州"]],
+  [
+    "関西",
+    ["大阪", "京都", "兵庫", "奈良", "滋賀", "和歌山", "神戸", "なんば", "難波", "北堀江", "梅田", "心斎橋"],
+  ],
+  [
+    "関東",
+    [
+      "東京", "神奈川", "埼玉", "千葉", "茨城", "栃木", "群馬",
+      "渋谷", "秋葉原", "新宿", "六本木", "代官山", "青山", "御徒町", "沼袋", "池袋", "下北沢", "中野", "吉祥寺",
+      "川崎", "横浜", "宇都宮", "CLUB CITTA",
+    ],
+  ],
+];
+
+/** Region of an event, or "" when no venue/city was stated. */
+export function regionOf(venue: string, area: string): Region | "" {
+  const text = (venue + " " + area).normalize("NFKC");
+  if (!venue.trim() && !area.trim()) return "";
+  for (const [region, words] of RULES) {
+    if (words.some((word) => text.includes(word))) return region;
+  }
+  return "その他";
+}
+
+export function isRegion(value: string): value is Region {
+  return (REGIONS as readonly string[]).includes(value);
+}
