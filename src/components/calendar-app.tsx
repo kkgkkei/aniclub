@@ -1,0 +1,211 @@
+"use client";
+
+import { useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { EventCard } from "@/components/event-card";
+import {
+  addMonths,
+  cn,
+  formatMonthTitle,
+  monthKey,
+  monthMatrix,
+  parseMonth,
+  todayJst,
+  weekdayIndex,
+} from "@/lib/format";
+import type { EventRecord } from "@/lib/types";
+
+const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+
+function norm(value: string) {
+  return value.toLocaleLowerCase("ja").replace(/[\s・]/g, "");
+}
+
+export function CalendarApp({ events }: { events: EventRecord[] }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const today = todayJst();
+  const month = parseMonth(params.get("month") ?? undefined, today);
+  const selectedDay = params.get("day") ?? "";
+  const area = params.get("area") ?? "";
+  const tag = params.get("tag") ?? "";
+  const dj = params.get("dj") ?? "";
+  const key = monthKey(month.year, month.month);
+
+  const areas = useMemo(() => {
+    const found = new Set(events.map((event) => event.area));
+    const preferred = ["渋谷", "新宿", "秋葉原", "下北沢", "中野", "池袋"];
+    return [...preferred.filter((item) => found.has(item)), ...[...found].filter((item) => !preferred.includes(item))];
+  }, [events]);
+  const tags = useMemo(() => {
+    const found = new Set(events.flatMap((event) => event.tags));
+    const preferred = ["アニソン", "ボカロ", "VTuber", "ゲーム音楽", "深夜"];
+    return [...preferred.filter((item) => found.has(item)), ...[...found].filter((item) => !preferred.includes(item))];
+  }, [events]);
+
+  const filtered = useMemo(() => {
+    const query = norm(dj);
+    return events.filter((event) => {
+      if (area && event.area !== area) return false;
+      if (tag && !event.tags.includes(tag)) return false;
+      if (query && !event.djs.some((name) => norm(name).includes(query))) return false;
+      return true;
+    });
+  }, [area, dj, events, tag]);
+
+  const inMonth = filtered.filter((event) => event.date.startsWith(key));
+  const visible = selectedDay.startsWith(key)
+    ? inMonth.filter((event) => event.date === selectedDay)
+    : inMonth;
+  const counts = new Map<string, number>();
+  for (const event of inMonth) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
+  const cells = monthMatrix(month.year, month.month);
+  const filtersOn = Boolean(area || tag || dj);
+
+  function push(next: Record<string, string | null>) {
+    const query = new URLSearchParams(params.toString());
+    for (const [name, value] of Object.entries(next)) {
+      if (!value) query.delete(name);
+      else query.set(name, value);
+    }
+    const text = query.toString();
+    router.replace(text ? `/?${text}` : "/", { scroll: false });
+  }
+
+  function shiftMonth(delta: number) {
+    const next = addMonths(month.year, month.month, delta);
+    push({ month: monthKey(next.year, next.month), day: null });
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl px-4">
+      <div className="sticky top-[60px] z-30 -mx-4 border-b border-white/10 bg-[#0c0b10]/85 px-4 py-2 backdrop-blur-xl">
+        <div className="chip-row">
+          <button type="button" className={cn("chip", !area && "on-area")} onClick={() => push({ area: null })}>
+            すべてのエリア
+          </button>
+          {areas.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={cn("chip", area === item && "on-area")}
+              aria-pressed={area === item}
+              onClick={() => push({ area: area === item ? null : item })}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className="chip-row mt-2">
+          <input
+            className="h-12 w-36 shrink-0 rounded-[14px] border border-white/15 bg-[#211e2b] px-3 text-base text-[#f7f4ef]"
+            value={dj}
+            placeholder="DJ名"
+            aria-label="DJ名で絞る"
+            onChange={(event) => push({ dj: event.target.value || null })}
+          />
+          <button type="button" className={cn("chip", !tag && "on-tag")} onClick={() => push({ tag: null })}>
+            すべてのタグ
+          </button>
+          {tags.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={cn("chip", tag === item && "on-tag")}
+              aria-pressed={tag === item}
+              onClick={() => push({ tag: tag === item ? null : item })}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="pt-4" aria-label="月間カレンダー">
+        <div className="mb-2 flex items-center justify-between">
+          <button type="button" className="btn btn-line min-w-12 px-0" onClick={() => shiftMonth(-1)} aria-label="前の月">
+            ‹
+          </button>
+          <h1 className="font-display text-3xl">{formatMonthTitle(month.year, month.month)}</h1>
+          <button type="button" className="btn btn-line min-w-12 px-0" onClick={() => shiftMonth(1)} aria-label="次の月">
+            ›
+          </button>
+        </div>
+        <div className="grid grid-cols-7 text-center text-xs text-[#d5d0e0]">
+          {WEEK.map((label, index) => (
+            <div key={label} className={cn("py-1", index === 0 && "text-[#ffb7cb]", index === 6 && "text-[#b8fff8]")}>
+              {label}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-y-1">
+          {cells.map((iso, index) => {
+            if (!iso) return <div key={`empty-${index}`} />;
+            const day = Number(iso.slice(8));
+            const dow = weekdayIndex(iso);
+            const selected = selectedDay === iso;
+            const count = counts.get(iso) ?? 0;
+            return (
+              <button
+                key={iso}
+                type="button"
+                aria-pressed={selected}
+                aria-label={`${iso} ${count}件`}
+                onClick={() => push({ month: key, day: selected ? null : iso })}
+                className={cn(
+                  "relative mx-auto flex h-11 w-11 items-center justify-center rounded-2xl font-num text-[15px]",
+                  selected && "bg-[#ff4d88] font-bold text-[#1a0a12]",
+                  !selected && iso === today && "ring-1 ring-[#6ff6ea] text-[#d9fffb]",
+                  !selected && iso !== today && dow === 0 && "text-[#ffb7cb]",
+                  !selected && iso !== today && dow === 6 && "text-[#b8fff8]",
+                  !selected && dow !== 0 && dow !== 6 && iso !== today && "text-[#f7f4ef]",
+                )}
+              >
+                {day}
+                {count > 0 ? (
+                  <span className={cn("absolute bottom-1 h-1 w-1 rounded-full", selected ? "bg-[#1a0a12]" : "bg-[#ff4d88]")} />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mt-6" aria-label="イベント">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 className="font-display text-2xl">
+            {selectedDay.startsWith(key) ? "この日のフライヤー" : "フライヤー"}
+          </h2>
+          {selectedDay.startsWith(key) ? (
+            <button type="button" className="min-h-11 text-sm text-[#b8fff8] underline decoration-white/20 underline-offset-4" onClick={() => push({ day: null })}>
+              月全体を見る
+            </button>
+          ) : null}
+        </div>
+        {visible.length === 0 ? (
+          <div className="rounded-[28px] border border-dashed border-white/15 px-5 py-12 text-center">
+            <p className="font-display text-2xl">この条件の夜は、まだ静かです</p>
+            <p className="mt-2 text-sm text-[#d5d0e0]">月を変えるか、絞り込みを外してください。</p>
+            {filtersOn || selectedDay ? (
+              <button
+                type="button"
+                className="btn btn-line mt-5"
+                onClick={() => push({ area: null, tag: null, dj: null, day: null })}
+              >
+                条件をクリア
+              </button>
+            ) : null}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((event, index) => (
+              <div key={event.id} style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}>
+                <EventCard event={event} eager={index < 2} />
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

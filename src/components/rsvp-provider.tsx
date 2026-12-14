@@ -1,0 +1,259 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Attendee, Counts, MineRsvp, RsvpStatus } from "@/lib/types";
+
+type Profile = { nickname: string; xHandle: string };
+
+type Sheet = { eventId: string; status: RsvpStatus } | null;
+
+type RsvpContextValue = {
+  ready: boolean;
+  profile: Profile | null;
+  mine: Record<string, MineRsvp>;
+  counts: Record<string, Counts>;
+  attendees: Record<string, Attendee[]>;
+  pendingId: string | null;
+  act: (eventId: string, status: RsvpStatus) => void;
+  cancel: (eventId: string) => void;
+  editProfile: (eventId: string, status: RsvpStatus) => void;
+};
+
+const RsvpContext = createContext<RsvpContextValue | null>(null);
+const TOKEN_KEY = "anikura.token";
+const PROFILE_KEY = "anikura.profile";
+
+export function useRsvp() {
+  const value = useContext(RsvpContext);
+  if (!value) throw new Error("RsvpProvider が必要です");
+  return value;
+}
+
+export function RsvpProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [mine, setMine] = useState<Record<string, MineRsvp>>({});
+  const [counts, setCounts] = useState<Record<string, Counts>>({});
+  const [attendees, setAttendees] = useState<Record<string, Attendee[]>>({});
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [nick, setNick] = useState("");
+  const [handle, setHandle] = useState("");
+  const [toast, setToast] = useState("");
+  const [sheetError, setSheetError] = useState("");
+  const tokenRef = useRef("");
+  const honeyRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      token = crypto.randomUUID();
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+    tokenRef.current = token;
+    const saved = localStorage.getItem(PROFILE_KEY);
+    fetch("/api/rsvp/mine", { headers: { "x-browser-token": token } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { rsvps?: MineRsvp[] } | null) => {
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved) as Profile;
+            if (parsed.nickname) setProfile(parsed);
+          } catch {
+            localStorage.removeItem(PROFILE_KEY);
+          }
+        } else if (data?.rsvps?.[0]) {
+          const recovered = {
+            nickname: data.rsvps[0].nickname,
+            xHandle: data.rsvps[0].xHandle,
+          };
+          setProfile(recovered);
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(recovered));
+        }
+        if (!data?.rsvps) return;
+        const next: Record<string, MineRsvp> = {};
+        for (const row of data.rsvps) next[row.eventId] = row;
+        setMine(next);
+      })
+      .catch(() => undefined)
+      .finally(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  function openSheet(eventId: string, status: RsvpStatus) {
+    setNick(profile?.nickname ?? "");
+    setHandle(profile?.xHandle ? `@${profile.xHandle}` : "");
+    setSheetError("");
+    setSheet({ eventId, status });
+  }
+
+  async function send(eventId: string, status: RsvpStatus, nextProfile: Profile) {
+    setPendingId(eventId);
+    setToast("");
+    try {
+      const res = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-browser-token": tokenRef.current,
+        },
+        body: JSON.stringify({
+          eventId,
+          status,
+          nickname: nextProfile.nickname,
+          xHandle: nextProfile.xHandle,
+          company_website: honeyRef.current?.value ?? "",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "送信できませんでした。");
+      if (data.ignored) return;
+      setMine((current) => ({
+        ...current,
+        [eventId]: {
+          eventId,
+          status,
+          nickname: nextProfile.nickname,
+          xHandle: nextProfile.xHandle,
+        },
+      }));
+      if (data.counts) setCounts((current) => ({ ...current, [eventId]: data.counts }));
+      if (data.attendees) setAttendees((current) => ({ ...current, [eventId]: data.attendees }));
+      setToast(status === "going" ? "「行く」で参加表明しました" : "「気になる」にしました");
+      setSheet(null);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "送信できませんでした。";
+      if (sheet) setSheetError(message);
+      else setToast(message);
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  const value: RsvpContextValue = {
+      ready,
+      profile,
+      mine,
+      counts,
+      attendees,
+      pendingId,
+      act(eventId, status) {
+        if (!profile?.nickname) {
+          openSheet(eventId, status);
+          return;
+        }
+        void send(eventId, status, profile);
+      },
+      editProfile(eventId, status) {
+        openSheet(eventId, status);
+      },
+      cancel(eventId) {
+        void (async () => {
+          setPendingId(eventId);
+          try {
+            const res = await fetch("/api/rsvp", {
+              method: "DELETE",
+              headers: {
+                "content-type": "application/json",
+                "x-browser-token": tokenRef.current,
+              },
+              body: JSON.stringify({ eventId, company_website: honeyRef.current?.value ?? "" }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || "取り消せませんでした。");
+            setMine((current) => {
+              const next = { ...current };
+              delete next[eventId];
+              return next;
+            });
+            if (data.counts) setCounts((current) => ({ ...current, [eventId]: data.counts }));
+            if (data.attendees) setAttendees((current) => ({ ...current, [eventId]: data.attendees }));
+            setToast("参加表明を取り消しました");
+          } catch (error) {
+            setToast(error instanceof Error ? error.message : "取り消せませんでした。");
+          } finally {
+            setPendingId(null);
+          }
+        })();
+      },
+  };
+
+  return (
+    <RsvpContext.Provider value={value}>
+      <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+        <label>
+          確認用
+          <input ref={honeyRef} tabIndex={-1} autoComplete="off" name="company_website" defaultValue="" />
+        </label>
+      </div>
+      {children}
+      {sheet ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/60"
+            aria-label="閉じる"
+            onClick={() => setSheet(null)}
+          />
+          <form
+            className="sheet-in relative z-10 w-full max-w-md rounded-t-[28px] border border-white/10 bg-[#1a1724] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[28px]"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const nickname = nick.trim();
+              if (!nickname) {
+                setSheetError("ニックネームを入力してください。");
+                return;
+              }
+              const nextProfile = { nickname, xHandle: handle.trim().replace(/^@/, "") };
+              localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
+              setProfile(nextProfile);
+              void send(sheet.eventId, sheet.status, nextProfile);
+            }}
+          >
+            <p className="font-display text-2xl">
+              {sheet.status === "going" ? "行く" : "気になる"}
+            </p>
+            <p className="mt-1 text-sm text-[#d5d0e0]">ニックネームだけ。ログインは不要です。</p>
+            <label className="mt-4 block">
+              <span className="label">ニックネーム</span>
+              <input className="field" value={nick} onChange={(event) => setNick(event.target.value)} maxLength={24} required autoFocus />
+            </label>
+            <label className="mt-3 block">
+              <span className="label">X ID（任意）</span>
+              <input
+                className="field"
+                value={handle}
+                onChange={(event) => setHandle(event.target.value)}
+                placeholder="@name"
+                maxLength={16}
+                autoComplete="off"
+              />
+            </label>
+            {sheetError ? <p className="mt-3 text-sm text-[#ffb4c8]">{sheetError}</p> : null}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" className="btn btn-line" onClick={() => setSheet(null)}>
+                閉じる
+              </button>
+              <button type="submit" className="btn btn-solid" disabled={pendingId === sheet.eventId}>
+                表明する
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
+      {toast ? (
+        <p
+          role="status"
+          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl bg-[#f7f4ef] px-4 py-3 text-center text-sm font-bold text-[#1a0a12] shadow-lg"
+        >
+          {toast}
+        </p>
+      ) : null}
+    </RsvpContext.Provider>
+  );
+}

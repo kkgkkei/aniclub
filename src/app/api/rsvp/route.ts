@@ -1,0 +1,61 @@
+import { rateKey } from "@/lib/auth";
+import { consumeRate, deleteRsvp, upsertRsvp } from "@/lib/db";
+import { jsonError, readJson } from "@/lib/http";
+import { clientIp, parseHandle, parseNickname, parseStatus, parseToken, sameOrigin } from "@/lib/validate";
+
+export const dynamic = "force-dynamic";
+
+async function guard(request: Request) {
+  if (!sameOrigin(request)) return jsonError("送信できませんでした。", 403);
+  const allowed = await consumeRate(rateKey("rsvp", clientIp(request)), 12, 10 * 60 * 1000);
+  if (!allowed) {
+    return jsonError("短時間に送信が集中しています。少し待ってからもう一度お試しください。", 429);
+  }
+  return null;
+}
+
+export async function POST(request: Request) {
+  const blocked = await guard(request);
+  if (blocked) return blocked;
+  const body = await readJson(request, 4000);
+  if (!body || typeof body !== "object") return jsonError("入力を確認してください。", 400);
+  const record = body as Record<string, unknown>;
+  if (String(record.company_website ?? "").trim()) {
+    return Response.json({ ok: true, ignored: true });
+  }
+  const token = parseToken(request.headers.get("x-browser-token"));
+  const status = parseStatus(record.status);
+  const eventId = String(record.eventId ?? "");
+  if (!token || !status || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) {
+    return jsonError("入力を確認してください。", 400);
+  }
+  const nickname = parseNickname(record.nickname);
+  if ("error" in nickname) return jsonError(nickname.error, 400);
+  const handle = parseHandle(record.xHandle);
+  if ("error" in handle) return jsonError(handle.error, 400);
+  const saved = await upsertRsvp({
+    eventId,
+    token,
+    status,
+    nickname: nickname.nickname,
+    xHandle: handle.xHandle,
+  });
+  if (!saved) return jsonError("イベントが見つかりません。", 404);
+  return Response.json({ ok: true, status, ...saved });
+}
+
+export async function DELETE(request: Request) {
+  const blocked = await guard(request);
+  if (blocked) return blocked;
+  const body = await readJson(request, 2000);
+  if (!body || typeof body !== "object") return jsonError("入力を確認してください。", 400);
+  const record = body as Record<string, unknown>;
+  if (String(record.company_website ?? "").trim()) {
+    return Response.json({ ok: true, ignored: true });
+  }
+  const token = parseToken(request.headers.get("x-browser-token"));
+  const eventId = String(record.eventId ?? "");
+  if (!token || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) return jsonError("入力を確認してください。", 400);
+  const saved = await deleteRsvp(eventId, token);
+  return Response.json({ ok: true, ...saved });
+}

@@ -1,0 +1,583 @@
+/* sqlite and postgres drizzle tables share one query path, so the bridge is loosely typed. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { and, asc, count, eq } from "drizzle-orm";
+import { sampleEvents, sampleSettings } from "./sample";
+import type {
+  AffiliateDraft,
+  AffiliateItem,
+  Attendee,
+  Counts,
+  EventDraft,
+  EventRecord,
+  MineRsvp,
+  RsvpStatus,
+  Settings,
+} from "./types";
+
+type Schema = {
+  events: any;
+  affiliateItems: any;
+  rsvps: any;
+  settings: any;
+  rateLimits: any;
+};
+
+type Db = {
+  select: (...args: any[]) => any;
+  insert: (table: any) => any;
+  update: (table: any) => any;
+  delete: (table: any) => any;
+};
+
+type Ctx = { db: Db; s: Schema; kind: "sqlite" | "postgres" };
+
+type SqlClient = {
+  exec: (statement: string) => Promise<void>;
+  all: (statement: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
+  close: () => Promise<void>;
+};
+
+const globalStore = globalThis as unknown as {
+  anikura?: Ctx;
+  anikuraBoot?: Promise<Ctx>;
+  anikuraClose?: () => Promise<void>;
+  anikuraMigrated?: boolean;
+};
+
+function toPg(statement: string) {
+  let index = 0;
+  return statement.replace(/\?/g, () => `$${++index}`);
+}
+
+function isPostgresUrl(url: string) {
+  return url.startsWith("postgres://") || url.startsWith("postgresql://");
+}
+
+export function databaseKind(): "sqlite" | "postgres" {
+  return isPostgresUrl(process.env.DATABASE_URL ?? "") ? "postgres" : "sqlite";
+}
+
+async function open(): Promise<{ ctx: Ctx; sql: SqlClient }> {
+  const url = process.env.DATABASE_URL ?? "";
+  if (isPostgresUrl(url)) {
+    const postgres = (await import("postgres")).default;
+    const { drizzle } = await import("drizzle-orm/postgres-js");
+    const schema = await import("./schema.pg");
+    const client = postgres(url, {
+      max: 1,
+      prepare: false,
+      ssl: /sslmode=disable/i.test(url) ? false : "require",
+      idle_timeout: 20,
+    });
+    const s = pickSchema(schema);
+    return {
+      ctx: { db: drizzle(client, { schema: s }), s, kind: "postgres" },
+      sql: {
+        exec: async (statement) => {
+          await client.unsafe(statement);
+        },
+        all: async (statement, params = []) =>
+          (await client.unsafe(toPg(statement), params as never[])) as unknown as Record<string, unknown>[],
+        close: async () => {
+          await client.end({ timeout: 5 });
+        },
+      },
+    };
+  }
+  if (process.env.VERCEL) {
+    throw new Error(
+      "DATABASE_URL に Postgres（Neon や Supabase）の接続文字列を設定してください。Vercel では SQLite に保存できません。",
+    );
+  }
+  const { createClient } = await import("@libsql/client");
+  const { drizzle } = await import("drizzle-orm/libsql");
+  const schema = await import("./schema.sqlite");
+  const { mkdirSync } = await import("node:fs");
+  const dir = path.join(process.cwd(), "data");
+  mkdirSync(dir, { recursive: true });
+  const client = createClient({ url: `file:${path.join(dir, "anikura.db")}` });
+  await client.execute("PRAGMA journal_mode = WAL");
+  const s = pickSchema(schema);
+  return {
+    ctx: { db: drizzle(client, { schema: s }), s, kind: "sqlite" },
+    sql: {
+      exec: async (statement) => {
+        await client.execute(statement);
+      },
+      all: async (statement, params = []) => {
+        const result = await client.execute({ sql: statement, args: params as never[] });
+        return result.rows as unknown as Record<string, unknown>[];
+      },
+      close: async () => {
+        client.close();
+      },
+    },
+  };
+}
+
+function pickSchema(schema: Schema): Schema {
+  return {
+    events: schema.events,
+    affiliateItems: schema.affiliateItems,
+    rsvps: schema.rsvps,
+    settings: schema.settings,
+    rateLimits: schema.rateLimits,
+  };
+}
+
+async function connect() {
+  if (globalStore.anikura) return globalStore.anikura;
+  if (!globalStore.anikuraBoot) {
+    globalStore.anikuraBoot = open()
+      .then(async ({ ctx, sql }) => {
+        globalStore.anikuraClose = sql.close;
+        migratedTags = await applyMigrations(sql);
+        globalStore.anikura = ctx;
+        globalStore.anikuraMigrated = true;
+        return ctx;
+      })
+      .catch((error) => {
+        globalStore.anikuraBoot = undefined;
+        throw error;
+      });
+  }
+  return globalStore.anikuraBoot;
+}
+
+async function applyMigrations(sql: SqlClient) {
+  await sql.exec(
+    `CREATE TABLE IF NOT EXISTS schema_migrations (
+      id TEXT PRIMARY KEY,
+      hash TEXT NOT NULL,
+      applied_at TEXT NOT NULL
+    )`,
+  );
+  const journalPath = path.join(process.cwd(), "drizzle", "meta", "_journal.json");
+  const journal = JSON.parse(readFileSync(journalPath, "utf8")) as {
+    entries: { tag: string }[];
+  };
+  const appliedRows = await sql.all("SELECT id FROM schema_migrations");
+  const applied = new Set(appliedRows.map((row) => String(row.id)));
+  const fresh: string[] = [];
+  for (const entry of journal.entries) {
+    if (applied.has(entry.tag)) continue;
+    const filePath = path.join(process.cwd(), "drizzle", `${entry.tag}.sql`);
+    const file = readFileSync(filePath, "utf8");
+    const statements = file
+      .split("--> statement-breakpoint")
+      .map((statement) => statement.trim())
+      .filter(Boolean);
+    for (const statement of statements) await sql.exec(statement);
+    const hash = createHash("sha256").update(file).digest("hex");
+    await sql.all("INSERT INTO schema_migrations (id, hash, applied_at) VALUES (?, ?, ?)", [
+      entry.tag,
+      hash,
+      new Date().toISOString(),
+    ]);
+    fresh.push(entry.tag);
+  }
+  return fresh;
+}
+
+let migratedTags: string[] = [];
+let lastSeed: "inserted" | "skipped" = "skipped";
+
+export async function migrateDatabase() {
+  await connect();
+  return migratedTags;
+}
+
+export async function seedDatabase() {
+  const ctx = await connect();
+  lastSeed = await seedIfNeeded(ctx);
+  return lastSeed;
+}
+
+export async function closeDatabase() {
+  await globalStore.anikuraClose?.();
+  globalStore.anikura = undefined;
+  globalStore.anikuraBoot = undefined;
+  globalStore.anikuraClose = undefined;
+  globalStore.anikuraMigrated = undefined;
+}
+
+let seeding: Promise<"inserted" | "skipped"> | null = null;
+
+function getCtx() {
+  return connect().then(async (ctx) => {
+    seeding ??= seedIfNeeded(ctx).then((result) => {
+      lastSeed = result;
+      return result;
+    });
+    await seeding;
+    return ctx;
+  });
+}
+
+function parseJson(value: unknown) {
+  if (Array.isArray(value)) return value.filter((item) => typeof item === "string");
+  try {
+    const parsed = JSON.parse(String(value ?? "[]"));
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function mapEvent(row: any, counts: Counts): EventRecord {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description ?? "",
+    date: row.eventDate,
+    openTime: row.openTime,
+    closeTime: row.closeTime,
+    venue: row.venue,
+    area: row.area,
+    price: row.price ?? "",
+    djs: parseJson(row.djs),
+    tags: parseJson(row.tags),
+    ticketUrl: row.ticketUrl ?? "",
+    flyerUrl: row.flyerUrl ?? "",
+    isSample: Number(row.isSample) === 1,
+    goingCount: counts.going,
+    interestedCount: counts.interested,
+  };
+}
+
+function mapItem(row: any): AffiliateItem {
+  return {
+    id: row.id,
+    eventId: row.eventId,
+    title: row.title,
+    url: row.url,
+    imageUrl: row.imageUrl ?? "",
+    priceLabel: row.priceLabel ?? "",
+    merchant: row.merchant === "amazon" ? "amazon" : "other",
+    sortOrder: Number(row.sortOrder ?? 0),
+  };
+}
+
+function mapAttendee(row: any): Attendee {
+  return {
+    nickname: row.nickname,
+    xHandle: row.xHandle ?? "",
+    status: row.status === "interested" ? "interested" : "going",
+    createdAt: row.createdAt,
+  };
+}
+
+async function countMap(ctx: Ctx) {
+  const rows = await ctx.db
+    .select({
+      eventId: ctx.s.rsvps.eventId,
+      status: ctx.s.rsvps.status,
+      n: count(),
+    })
+    .from(ctx.s.rsvps)
+    .groupBy(ctx.s.rsvps.eventId, ctx.s.rsvps.status);
+  const map = new Map<string, Counts>();
+  for (const row of rows) {
+    const current = map.get(row.eventId) ?? { going: 0, interested: 0 };
+    const n = Number(row.n);
+    if (row.status === "interested") current.interested += n;
+    else current.going += n;
+    map.set(row.eventId, current);
+  }
+  return map;
+}
+
+async function upsertSetting(ctx: Ctx, key: string, value: string) {
+  await ctx.db
+    .insert(ctx.s.settings)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: ctx.s.settings.key, set: { value } });
+}
+
+async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
+  const seeded = await ctx.db
+    .select()
+    .from(ctx.s.settings)
+    .where(eq(ctx.s.settings.key, "seeded"));
+  if (seeded[0]?.value === "1") return "skipped";
+  const existing = await ctx.db.select({ id: ctx.s.events.id }).from(ctx.s.events);
+  if (existing.length > 0) {
+    await upsertSetting(ctx, "seeded", "1");
+    return "skipped";
+  }
+  const now = new Date().toISOString();
+  for (const event of sampleEvents) {
+    await ctx.db.insert(ctx.s.events).values({
+      id: event.id,
+      title: event.title,
+      description: event.description,
+      eventDate: event.date,
+      openTime: event.openTime,
+      closeTime: event.closeTime,
+      venue: event.venue,
+      area: event.area,
+      price: event.price,
+      djs: JSON.stringify(event.djs),
+      tags: JSON.stringify(event.tags),
+      ticketUrl: event.ticketUrl,
+      flyerUrl: event.flyerUrl,
+      isSample: 1,
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (const [index, item] of event.items.entries()) {
+      await ctx.db.insert(ctx.s.affiliateItems).values({
+        id: `${event.id}-item-${index + 1}`,
+        eventId: event.id,
+        title: item.title,
+        url: item.url,
+        imageUrl: item.imageUrl,
+        priceLabel: item.priceLabel,
+        merchant: item.merchant,
+        sortOrder: index,
+      });
+    }
+  }
+  const envTag = process.env.AMAZON_ASSOCIATE_TAG?.trim() ?? "";
+  const amazonTag = /^[A-Za-z0-9_-]{1,40}$/.test(envTag) ? envTag : sampleSettings.amazonTag;
+  for (const [key, value] of Object.entries({ ...sampleSettings, amazonTag })) {
+    await upsertSetting(ctx, key, value);
+  }
+  await upsertSetting(ctx, "seeded", "1");
+  return "inserted";
+}
+
+const emptySettings = (): Settings => ({
+  amazonTag: "",
+  a8Html: "",
+  moshimoHtml: "",
+  bannerTitle: "",
+  bannerBody: "",
+  bannerUrl: "",
+  bannerImage: "",
+});
+
+export async function listEvents() {
+  const ctx = await getCtx();
+  const [rows, counts] = await Promise.all([
+    ctx.db.select().from(ctx.s.events).orderBy(asc(ctx.s.events.eventDate), asc(ctx.s.events.openTime)),
+    countMap(ctx),
+  ]);
+  return rows.map((row: any) => mapEvent(row, counts.get(row.id) ?? { going: 0, interested: 0 }));
+}
+
+export async function getEvent(id: string) {
+  const ctx = await getCtx();
+  const rows = await ctx.db.select().from(ctx.s.events).where(eq(ctx.s.events.id, id));
+  if (!rows[0]) return null;
+  const counts = await countMap(ctx);
+  return mapEvent(rows[0], counts.get(id) ?? { going: 0, interested: 0 });
+}
+
+export async function listAttendees(eventId: string): Promise<Attendee[]> {
+  const ctx = await getCtx();
+  const rows = await ctx.db
+    .select()
+    .from(ctx.s.rsvps)
+    .where(eq(ctx.s.rsvps.eventId, eventId))
+    .orderBy(asc(ctx.s.rsvps.createdAt));
+  return rows
+    .map(mapAttendee)
+    .sort((a: Attendee, b: Attendee) => {
+      if (a.status !== b.status) return a.status === "going" ? -1 : 1;
+      return a.createdAt.localeCompare(b.createdAt);
+    });
+}
+
+export async function listAffiliateItems(eventId?: string) {
+  const ctx = await getCtx();
+  const rows = eventId
+    ? await ctx.db
+        .select()
+        .from(ctx.s.affiliateItems)
+        .where(eq(ctx.s.affiliateItems.eventId, eventId))
+        .orderBy(asc(ctx.s.affiliateItems.sortOrder))
+    : await ctx.db.select().from(ctx.s.affiliateItems).orderBy(asc(ctx.s.affiliateItems.sortOrder));
+  return rows.map(mapItem);
+}
+
+export async function getSettings(): Promise<Settings> {
+  const ctx = await getCtx();
+  const rows = await ctx.db.select().from(ctx.s.settings);
+  const settings = emptySettings();
+  for (const row of rows) {
+    if (row.key in settings) {
+      settings[row.key as keyof Settings] = String(row.value ?? "");
+    }
+  }
+  const envTag = process.env.AMAZON_ASSOCIATE_TAG?.trim() ?? "";
+  if (/^[A-Za-z0-9_-]{1,40}$/.test(envTag)) settings.amazonTag = envTag;
+  return settings;
+}
+
+async function replaceItems(ctx: Ctx, eventId: string, items: AffiliateDraft[]) {
+  await ctx.db.delete(ctx.s.affiliateItems).where(eq(ctx.s.affiliateItems.eventId, eventId));
+  for (const [index, item] of items.entries()) {
+    await ctx.db.insert(ctx.s.affiliateItems).values({
+      id: crypto.randomUUID(),
+      eventId,
+      title: item.title,
+      url: item.url,
+      imageUrl: item.imageUrl,
+      priceLabel: item.priceLabel,
+      merchant: item.merchant,
+      sortOrder: index,
+    });
+  }
+}
+
+function eventValues(draft: EventDraft, now: string, createdAt = now) {
+  return {
+    title: draft.title,
+    description: draft.description,
+    eventDate: draft.date,
+    openTime: draft.openTime,
+    closeTime: draft.closeTime,
+    venue: draft.venue,
+    area: draft.area,
+    price: draft.price,
+    djs: JSON.stringify(draft.djs),
+    tags: JSON.stringify(draft.tags),
+    ticketUrl: draft.ticketUrl,
+    flyerUrl: draft.flyerUrl,
+    isSample: draft.isSample ? 1 : 0,
+    createdAt,
+    updatedAt: now,
+  };
+}
+
+export async function createEvent(draft: EventDraft) {
+  const ctx = await getCtx();
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  await ctx.db.insert(ctx.s.events).values({ id, ...eventValues(draft, now) });
+  await replaceItems(ctx, id, draft.items);
+  return getEvent(id);
+}
+
+export async function updateEvent(id: string, draft: EventDraft) {
+  const ctx = await getCtx();
+  const current = await ctx.db.select().from(ctx.s.events).where(eq(ctx.s.events.id, id));
+  if (!current[0]) return null;
+  const now = new Date().toISOString();
+  await ctx.db
+    .update(ctx.s.events)
+    .set(eventValues(draft, now, current[0].createdAt))
+    .where(eq(ctx.s.events.id, id));
+  await replaceItems(ctx, id, draft.items);
+  return getEvent(id);
+}
+
+export async function deleteEvent(id: string) {
+  const ctx = await getCtx();
+  const current = await ctx.db.select({ id: ctx.s.events.id }).from(ctx.s.events).where(eq(ctx.s.events.id, id));
+  if (!current[0]) return false;
+  await ctx.db.delete(ctx.s.affiliateItems).where(eq(ctx.s.affiliateItems.eventId, id));
+  await ctx.db.delete(ctx.s.rsvps).where(eq(ctx.s.rsvps.eventId, id));
+  await ctx.db.delete(ctx.s.events).where(eq(ctx.s.events.id, id));
+  return true;
+}
+
+export async function saveSettings(next: Settings) {
+  const ctx = await getCtx();
+  for (const [key, value] of Object.entries(next)) {
+    await upsertSetting(ctx, key, value);
+  }
+}
+
+async function snapshot(eventId: string) {
+  const event = await getEvent(eventId);
+  const attendees = await listAttendees(eventId);
+  return {
+    counts: {
+      going: event?.goingCount ?? 0,
+      interested: event?.interestedCount ?? 0,
+    },
+    attendees,
+  };
+}
+
+export async function upsertRsvp(input: {
+  eventId: string;
+  token: string;
+  nickname: string;
+  xHandle: string;
+  status: RsvpStatus;
+}) {
+  const ctx = await getCtx();
+  const event = await ctx.db
+    .select({ id: ctx.s.events.id })
+    .from(ctx.s.events)
+    .where(eq(ctx.s.events.id, input.eventId));
+  if (!event[0]) return null;
+  await ctx.db
+    .insert(ctx.s.rsvps)
+    .values({
+      id: crypto.randomUUID(),
+      eventId: input.eventId,
+      browserToken: input.token,
+      nickname: input.nickname,
+      xHandle: input.xHandle,
+      status: input.status,
+      createdAt: new Date().toISOString(),
+    })
+    .onConflictDoUpdate({
+      target: [ctx.s.rsvps.eventId, ctx.s.rsvps.browserToken],
+      set: {
+        nickname: input.nickname,
+        xHandle: input.xHandle,
+        status: input.status,
+      },
+    });
+  return snapshot(input.eventId);
+}
+
+export async function deleteRsvp(eventId: string, token: string) {
+  const ctx = await getCtx();
+  await ctx.db
+    .delete(ctx.s.rsvps)
+    .where(and(eq(ctx.s.rsvps.eventId, eventId), eq(ctx.s.rsvps.browserToken, token)));
+  return snapshot(eventId);
+}
+
+export async function listMine(token: string): Promise<MineRsvp[]> {
+  const ctx = await getCtx();
+  const rows = await ctx.db.select().from(ctx.s.rsvps).where(eq(ctx.s.rsvps.browserToken, token));
+  return rows.map((row: any) => ({
+    eventId: row.eventId,
+    status: row.status === "interested" ? "interested" : "going",
+    nickname: row.nickname,
+    xHandle: row.xHandle ?? "",
+  }));
+}
+
+export async function consumeRate(bucket: string, limit: number, windowMs: number) {
+  const ctx = await getCtx();
+  const now = Date.now();
+  const rows = await ctx.db.select().from(ctx.s.rateLimits).where(eq(ctx.s.rateLimits.bucket, bucket));
+  const current = rows[0];
+  if (!current || Number(current.resetAt) <= now) {
+    await ctx.db
+      .insert(ctx.s.rateLimits)
+      .values({ bucket, hits: 1, resetAt: now + windowMs })
+      .onConflictDoUpdate({
+        target: ctx.s.rateLimits.bucket,
+        set: { hits: 1, resetAt: now + windowMs },
+      });
+    return true;
+  }
+  if (Number(current.hits) >= limit) return false;
+  await ctx.db
+    .update(ctx.s.rateLimits)
+    .set({ hits: Number(current.hits) + 1 })
+    .where(eq(ctx.s.rateLimits.bucket, bucket));
+  return true;
+}

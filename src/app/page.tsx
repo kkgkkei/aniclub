@@ -1,0 +1,19 @@
+import { Suspense } from "react";
+import { CalendarApp } from "@/components/calendar-app";
+import { HtmlAds, PromoBanner } from "@/components/promo";
+import { getSettings, listEvents } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [events, settings] = await Promise.all([listEvents(), getSettings()]);
+  return (
+    <main id="main" className="pb-8">
+      <Suspense fallback={<p className="px-4 py-8 text-sm text-[#d5d0e0]">読み込んでいます…</p>}>
+        <CalendarApp events={events} />
+      </Suspense>
+      <PromoBanner settings={settings} />
+      <HtmlAds settings={settings} />
+    </main>
+  );
+}
