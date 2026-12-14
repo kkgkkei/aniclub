@@ -68,6 +68,25 @@ export function databaseKind(): "sqlite" | "postgres" {
 
 async function open(): Promise<{ ctx: Ctx; sql: SqlClient }> {
   const url = process.env.DATABASE_URL ?? "";
+  if (isPostgresUrl(url) && process.env.ANICLUB_DB_HTTP === "1") {
+    // Neon over HTTPS (port 443) for machines that cannot open TCP 5432.
+    const { neon } = await import("@neondatabase/serverless");
+    const { drizzle } = await import("drizzle-orm/neon-http");
+    const schema = await import("./schema.pg");
+    const client = neon(url);
+    const s = pickSchema(schema);
+    return {
+      ctx: { db: drizzle(client, { schema: s }), s, kind: "postgres" },
+      sql: {
+        exec: async (statement) => {
+          await client.query(statement);
+        },
+        all: async (statement, params = []) =>
+          (await client.query(toPg(statement), params as never[])) as unknown as Record<string, unknown>[],
+        close: async () => undefined,
+      },
+    };
+  }
   if (isPostgresUrl(url)) {
     const postgres = (await import("postgres")).default;
     const { drizzle } = await import("drizzle-orm/postgres-js");

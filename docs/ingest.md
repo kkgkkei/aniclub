@@ -10,6 +10,8 @@ DATABASE_URL='postgres://…' npm run ingest -- events.json
 ```
 
 - `DATABASE_URL` は Vercel の本番と同じ Neon の接続文字列（pooled で可）。未設定だとローカルの SQLite（`data/anikura.db`）に書き込みます。ログや履歴に値を残さないでください。
+- `DATABASE_URL` が環境変数に無ければ、スクリプトが `.env.local` を読み込みます（シングルクォート・ダブルクォート付きの値も可）。
+- ホスト名が `*.neon.tech` のときは、TCP 5432 ではなく **HTTPS（Neon の HTTP ドライバ `@neondatabase/serverless`）** で接続します。5432 番ポートが塞がれている環境でも動きます。`ANICLUB_DB_HTTP=0` を付けると TCP を使います。接続先はログの `Neon HTTP` 表示で確認できます。
 - 入力に1件でも不備があると、**何も書き込まず**エラー一覧を出して終了します（終了コード 1）。
 - 何度流しても同じ結果になります（冪等）。
 
