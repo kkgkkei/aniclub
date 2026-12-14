@@ -77,6 +77,8 @@ export type EventSeed = {
   tags: string[];
   ticketUrl: string;
   sourceUrl: string;
+  /** サイト内の画像パス。無ければ空文字。 */
+  flyerUrl?: string;
 };
 
 export type Settings = {

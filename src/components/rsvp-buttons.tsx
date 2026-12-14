@@ -6,9 +6,11 @@ import type { Counts, RsvpStatus } from "@/lib/types";
 export function RsvpButtons({
   eventId,
   initial,
+  compact = false,
 }: {
   eventId: string;
   initial: Counts;
+  compact?: boolean;
 }) {
   const rsvp = useRsvp();
   const mine = rsvp.mine[eventId];
@@ -19,6 +21,43 @@ export function RsvpButtons({
   function press(next: RsvpStatus) {
     if (status === next) return;
     rsvp.act(eventId, next);
+  }
+
+  if (compact) {
+    return (
+      <div className="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          className={"flex min-h-9 items-center justify-center gap-1 rounded-lg border px-1 text-[11px] font-bold leading-none " + (
+            status === "going"
+              ? "border-transparent bg-[#ff4d88] text-[#1a0a12]"
+              : "border-white/15 bg-white/[0.04] text-[#f7f4ef]"
+          )}
+          aria-pressed={status === "going"}
+          aria-label={"行く " + counts.going + "件"}
+          disabled={pending}
+          onClick={() => press("going")}
+        >
+          <span>{status === "going" ? "行く✓" : "行く"}</span>
+          <span className="font-num opacity-80">{counts.going}</span>
+        </button>
+        <button
+          type="button"
+          className={"flex min-h-9 items-center justify-center gap-1 rounded-lg border px-1 text-[11px] font-bold leading-none " + (
+            status === "interested"
+              ? "border-transparent bg-[#6ff6ea] text-[#06221f]"
+              : "border-[#6ff6ea]/50 bg-transparent text-[#e7fffc]"
+          )}
+          aria-pressed={status === "interested"}
+          aria-label={"気になる " + counts.interested + "件"}
+          disabled={pending}
+          onClick={() => press("interested")}
+        >
+          <span>{status === "interested" ? "★気になる" : "気になる"}</span>
+          <span className="font-num opacity-80">{counts.interested}</span>
+        </button>
+      </div>
+    );
   }
 
   return (

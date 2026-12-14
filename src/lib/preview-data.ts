@@ -15,7 +15,7 @@ export function previewEvents(): EventRecord[] {
     djs: event.djs,
     tags: event.tags,
     ticketUrl: event.ticketUrl,
-    flyerUrl: "",
+    flyerUrl: event.flyerUrl ?? "",
     sourceUrl: event.sourceUrl,
     goingCount: 0,
     interestedCount: 0,

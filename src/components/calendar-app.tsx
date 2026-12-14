@@ -197,7 +197,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
             ) : null}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {visible.map((event, index) => (
               <div key={event.id} style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}>
                 <EventCard event={event} eager={index < 2} />

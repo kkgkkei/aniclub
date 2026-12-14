@@ -6,7 +6,7 @@ import path from "node:path";
 import { and, asc, count, eq } from "drizzle-orm";
 import { isPreviewBuild } from "./paths";
 import { previewEvent, previewEvents, previewItems, previewSettings } from "./preview-data";
-import { realEvents, SEED_VERSION } from "./real-events";
+import { realEvents, SEED_VERSION, FLYER_VERSION } from "./real-events";
 import type {
   AffiliateDraft,
   AffiliateItem,
@@ -306,7 +306,10 @@ async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
     .select()
     .from(ctx.s.settings)
     .where(eq(ctx.s.settings.key, "seed_version"));
-  if (seeded[0]?.value === SEED_VERSION) return "skipped";
+  if (seeded[0]?.value === SEED_VERSION) {
+    await applyFlyers(ctx);
+    return "skipped";
+  }
   const now = new Date().toISOString();
   for (const event of realEvents) {
     await ctx.db
@@ -324,7 +327,7 @@ async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
         djs: JSON.stringify(event.djs),
         tags: JSON.stringify(event.tags),
         ticketUrl: event.ticketUrl,
-        flyerUrl: "",
+        flyerUrl: event.flyerUrl ?? "",
         sourceUrl: event.sourceUrl,
         isSample: 0,
         createdAt: now,
@@ -333,7 +336,25 @@ async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
       .onConflictDoNothing({ target: ctx.s.events.id });
   }
   await upsertSetting(ctx, "seed_version", SEED_VERSION);
+  await applyFlyers(ctx);
   return "inserted";
+}
+
+async function applyFlyers(ctx: Ctx) {
+  // Fill in flyer images only where the row has none, so flyers set in /admin are kept.
+  const done = await ctx.db
+    .select()
+    .from(ctx.s.settings)
+    .where(eq(ctx.s.settings.key, "flyer_version"));
+  if (done[0]?.value === FLYER_VERSION) return;
+  for (const event of realEvents) {
+    if (!event.flyerUrl) continue;
+    await ctx.db
+      .update(ctx.s.events)
+      .set({ flyerUrl: event.flyerUrl })
+      .where(and(eq(ctx.s.events.id, event.id), eq(ctx.s.events.flyerUrl, "")));
+  }
+  await upsertSetting(ctx, "flyer_version", FLYER_VERSION);
 }
 
 const emptySettings = (): Settings => ({

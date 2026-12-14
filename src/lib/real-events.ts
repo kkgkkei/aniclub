@@ -8,6 +8,9 @@ import type { EventSeed } from "./types";
  */
 export const SEED_VERSION = "2026-12-15-x1";
 
+/** フライヤー画像を追加した版。flyer_url が空のシード行にだけ画像パスを入れます。 */
+export const FLYER_VERSION = "2026-12-15-flyers1";
+
 export const realEvents: EventSeed[] = [
   {
     "id": "x-2132400202635977176",
@@ -22,7 +25,8 @@ export const realEvents: EventSeed[] = [
     "djs": [],
     "tags": [],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/shgnzr/status/2132400202635977176"
+    "sourceUrl": "https://x.com/shgnzr/status/2132400202635977176",
+    "flyerUrl": "/flyers/x-2132400202635977176.jpg"
   },
   {
     "id": "x-2132467215815610397",
@@ -41,7 +45,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/AvolutionTokyo/status/2132467215815610397"
+    "sourceUrl": "https://x.com/AvolutionTokyo/status/2132467215815610397",
+    "flyerUrl": ""
   },
   {
     "id": "x-2132434242361573684",
@@ -60,7 +65,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132434242361573684"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132434242361573684",
+    "flyerUrl": "/flyers/x-2132434242361573684.jpg"
   },
   {
     "id": "x-2132398608268026305",
@@ -77,7 +83,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/reLeaf_6/status/2132398608268026305"
+    "sourceUrl": "https://x.com/reLeaf_6/status/2132398608268026305",
+    "flyerUrl": "/flyers/x-2132398608268026305.jpg"
   },
   {
     "id": "x-2132437029040595453",
@@ -94,7 +101,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/yousuke_yui/status/2132437029040595453"
+    "sourceUrl": "https://x.com/yousuke_yui/status/2132437029040595453",
+    "flyerUrl": "/flyers/x-2132437029040595453.jpg"
   },
   {
     "id": "x-2132047271500071085",
@@ -118,7 +126,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/misonoanigods/status/2132047271500071085"
+    "sourceUrl": "https://x.com/misonoanigods/status/2132047271500071085",
+    "flyerUrl": "/flyers/x-2132047271500071085.jpg"
   },
   {
     "id": "x-2132056686542135686",
@@ -135,7 +144,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132056686542135686"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132056686542135686",
+    "flyerUrl": "/flyers/x-2132056686542135686.jpg"
   },
   {
     "id": "x-2132064235773632954",
@@ -155,7 +165,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132064235773632954"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132064235773632954",
+    "flyerUrl": "/flyers/x-2132064235773632954.jpg"
   },
   {
     "id": "x-2132049135956316325",
@@ -172,7 +183,8 @@ export const realEvents: EventSeed[] = [
       "VTuber"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132049135956316325"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132049135956316325",
+    "flyerUrl": "/flyers/x-2132049135956316325.jpg"
   },
   {
     "id": "x-2132388945086361859",
@@ -189,7 +201,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132388945086361859"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132388945086361859",
+    "flyerUrl": "/flyers/x-2132388945086361859.jpg"
   },
   {
     "id": "x-2132520672324968616",
@@ -204,7 +217,8 @@ export const realEvents: EventSeed[] = [
     "djs": [],
     "tags": [],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/r__sud/status/2132520672324968616"
+    "sourceUrl": "https://x.com/r__sud/status/2132520672324968616",
+    "flyerUrl": "/flyers/x-2132520672324968616.jpg"
   },
   {
     "id": "x-2130633562546176036",
@@ -224,7 +238,8 @@ export const realEvents: EventSeed[] = [
       "VTuber"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/virtual_aid_of/status/2130633562546176036"
+    "sourceUrl": "https://x.com/virtual_aid_of/status/2130633562546176036",
+    "flyerUrl": "/flyers/x-2130633562546176036.jpg"
   },
   {
     "id": "x-2132343604890705937",
@@ -239,7 +254,8 @@ export const realEvents: EventSeed[] = [
     "djs": [],
     "tags": [],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132343604890705937"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2132343604890705937",
+    "flyerUrl": "/flyers/x-2132343604890705937.jpg"
   },
   {
     "id": "x-2132485020468105712",
@@ -256,7 +272,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/inotti_y/status/2132485020468105712"
+    "sourceUrl": "https://x.com/inotti_y/status/2132485020468105712",
+    "flyerUrl": "/flyers/x-2132485020468105712.jpg"
   },
   {
     "id": "x-2132365642523365784",
@@ -273,7 +290,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/SHIROBAKO1997/status/2132365642523365784"
+    "sourceUrl": "https://x.com/SHIROBAKO1997/status/2132365642523365784",
+    "flyerUrl": "/flyers/x-2132365642523365784.jpg"
   },
   {
     "id": "x-2132466122981273845",
@@ -290,7 +308,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/kanata_fish/status/2132466122981273845"
+    "sourceUrl": "https://x.com/kanata_fish/status/2132466122981273845",
+    "flyerUrl": "/flyers/x-2132466122981273845.jpg"
   },
   {
     "id": "x-2132497180132819258",
@@ -321,7 +340,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/mirror_nation/status/2132497180132819258"
+    "sourceUrl": "https://x.com/mirror_nation/status/2132497180132819258",
+    "flyerUrl": "/flyers/x-2132497180132819258.jpg"
   },
   {
     "id": "x-2131561211682832760",
@@ -338,7 +358,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/CAOFF_WEST/status/2131561211682832760"
+    "sourceUrl": "https://x.com/CAOFF_WEST/status/2131561211682832760",
+    "flyerUrl": "/flyers/x-2131561211682832760.jpg"
   },
   {
     "id": "x-2132471592710234250",
@@ -355,7 +376,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/yusay_4/status/2132471592710234250"
+    "sourceUrl": "https://x.com/yusay_4/status/2132471592710234250",
+    "flyerUrl": "/flyers/x-2132471592710234250.jpg"
   },
   {
     "id": "x-2132143351495606746",
@@ -372,7 +394,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/gifu_wota_fes/status/2132143351495606746"
+    "sourceUrl": "https://x.com/gifu_wota_fes/status/2132143351495606746",
+    "flyerUrl": "/flyers/x-2132143351495606746.jpg"
   },
   {
     "id": "x-2131655589990367402",
@@ -389,7 +412,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/fujimoto0311/status/2131655589990367402"
+    "sourceUrl": "https://x.com/fujimoto0311/status/2131655589990367402",
+    "flyerUrl": ""
   },
   {
     "id": "x-2131943440074358854",
@@ -404,7 +428,8 @@ export const realEvents: EventSeed[] = [
     "djs": [],
     "tags": [],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2131943440074358854"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2131943440074358854",
+    "flyerUrl": "/flyers/x-2131943440074358854.jpg"
   },
   {
     "id": "x-2129736038281343120",
@@ -419,7 +444,8 @@ export const realEvents: EventSeed[] = [
     "djs": [],
     "tags": [],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/tkymsandayo/status/2129736038281343120"
+    "sourceUrl": "https://x.com/tkymsandayo/status/2129736038281343120",
+    "flyerUrl": "/flyers/x-2129736038281343120.jpg"
   },
   {
     "id": "x-2131313035818013021",
@@ -436,7 +462,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/shgnzr/status/2131313035818013021"
+    "sourceUrl": "https://x.com/shgnzr/status/2131313035818013021",
+    "flyerUrl": "/flyers/x-2131313035818013021.jpg"
   },
   {
     "id": "x-2132412250770272765",
@@ -455,7 +482,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/sukimono_V_F/status/2132412250770272765"
+    "sourceUrl": "https://x.com/sukimono_V_F/status/2132412250770272765",
+    "flyerUrl": "/flyers/x-2132412250770272765.jpg"
   },
   {
     "id": "x-2130278900832068016",
@@ -472,7 +500,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/sacurea_sbr55/status/2130278900832068016"
+    "sourceUrl": "https://x.com/sacurea_sbr55/status/2130278900832068016",
+    "flyerUrl": "/flyers/x-2130278900832068016.jpg"
   },
   {
     "id": "x-2132133311028007116",
@@ -492,7 +521,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/aa_sg/status/2132133311028007116"
+    "sourceUrl": "https://x.com/aa_sg/status/2132133311028007116",
+    "flyerUrl": "/flyers/x-2132133311028007116.jpg"
   },
   {
     "id": "x-2131935889937043902",
@@ -507,7 +537,8 @@ export const realEvents: EventSeed[] = [
     "djs": [],
     "tags": [],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2131935889937043902"
+    "sourceUrl": "https://x.com/anicafe_RAIZEEN/status/2131935889937043902",
+    "flyerUrl": "/flyers/x-2131935889937043902.jpg"
   },
   {
     "id": "x-2130966251241402685",
@@ -524,7 +555,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/milulari/status/2130966251241402685"
+    "sourceUrl": "https://x.com/milulari/status/2130966251241402685",
+    "flyerUrl": "/flyers/x-2130966251241402685.jpg"
   },
   {
     "id": "x-2132490523491631359",
@@ -541,7 +573,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/djshimamura/status/2132490523491631359"
+    "sourceUrl": "https://x.com/djshimamura/status/2132490523491631359",
+    "flyerUrl": "/flyers/x-2132490523491631359.jpg"
   },
   {
     "id": "x-2131715546597179412",
@@ -558,7 +591,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/VocaStr_3year/status/2131715546597179412"
+    "sourceUrl": "https://x.com/VocaStr_3year/status/2131715546597179412",
+    "flyerUrl": "/flyers/x-2131715546597179412.jpg"
   },
   {
     "id": "x-2130982756561854539",
@@ -575,7 +609,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/ema_wired/status/2130982756561854539"
+    "sourceUrl": "https://x.com/ema_wired/status/2130982756561854539",
+    "flyerUrl": "/flyers/x-2130982756561854539.jpg"
   },
   {
     "id": "x-2131701964476121237",
@@ -593,7 +628,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/vocanison/status/2131701964476121237"
+    "sourceUrl": "https://x.com/vocanison/status/2131701964476121237",
+    "flyerUrl": "/flyers/x-2131701964476121237.jpg"
   },
   {
     "id": "x-2131333043386564955",
@@ -610,7 +646,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/AMETA_cos/status/2131333043386564955"
+    "sourceUrl": "https://x.com/AMETA_cos/status/2131333043386564955",
+    "flyerUrl": "/flyers/x-2131333043386564955.jpg"
   },
   {
     "id": "x-2130960066409062806",
@@ -627,7 +664,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/Another_VOC/status/2130960066409062806"
+    "sourceUrl": "https://x.com/Another_VOC/status/2130960066409062806",
+    "flyerUrl": "/flyers/x-2130960066409062806.jpg"
   },
   {
     "id": "x-2132406273719312475",
@@ -644,7 +682,8 @@ export const realEvents: EventSeed[] = [
       "VTuber"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/makooooooo7/status/2132406273719312475"
+    "sourceUrl": "https://x.com/makooooooo7/status/2132406273719312475",
+    "flyerUrl": "/flyers/x-2132406273719312475.jpg"
   },
   {
     "id": "x-2130644785841188953",
@@ -661,7 +700,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/OmaVOCA_club/status/2130644785841188953"
+    "sourceUrl": "https://x.com/OmaVOCA_club/status/2130644785841188953",
+    "flyerUrl": "/flyers/x-2130644785841188953.jpg"
   },
   {
     "id": "x-2130979821383737595",
@@ -678,7 +718,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/iuri_1704/status/2130979821383737595"
+    "sourceUrl": "https://x.com/iuri_1704/status/2130979821383737595",
+    "flyerUrl": "/flyers/x-2130979821383737595.jpg"
   },
   {
     "id": "x-2130594181957775839",
@@ -695,7 +736,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/funnybunnyken/status/2130594181957775839"
+    "sourceUrl": "https://x.com/funnybunnyken/status/2130594181957775839",
+    "flyerUrl": ""
   },
   {
     "id": "x-2131229060965732850",
@@ -712,7 +754,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/KABAOnithm/status/2131229060965732850"
+    "sourceUrl": "https://x.com/KABAOnithm/status/2131229060965732850",
+    "flyerUrl": "/flyers/x-2131229060965732850.jpg"
   },
   {
     "id": "x-2132434221776122231",
@@ -729,7 +772,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/KA_mi_RU/status/2132434221776122231"
+    "sourceUrl": "https://x.com/KA_mi_RU/status/2132434221776122231",
+    "flyerUrl": "/flyers/x-2132434221776122231.jpg"
   },
   {
     "id": "x-2130232917158982018",
@@ -746,7 +790,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/tamutamu624/status/2130232917158982018"
+    "sourceUrl": "https://x.com/tamutamu624/status/2130232917158982018",
+    "flyerUrl": "/flyers/x-2130232917158982018.jpg"
   },
   {
     "id": "x-2132432705564594625",
@@ -763,7 +808,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/z_pinchan/status/2132432705564594625"
+    "sourceUrl": "https://x.com/z_pinchan/status/2132432705564594625",
+    "flyerUrl": ""
   },
   {
     "id": "x-2131376164132557291",
@@ -780,7 +826,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/yutrium_39/status/2131376164132557291"
+    "sourceUrl": "https://x.com/yutrium_39/status/2131376164132557291",
+    "flyerUrl": "/flyers/x-2131376164132557291.jpg"
   },
   {
     "id": "x-2132267118330892490",
@@ -798,7 +845,8 @@ export const realEvents: EventSeed[] = [
       "ボカロ"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/tkymsandayo/status/2132267118330892490"
+    "sourceUrl": "https://x.com/tkymsandayo/status/2132267118330892490",
+    "flyerUrl": "/flyers/x-2132267118330892490.jpg"
   },
   {
     "id": "x-2132450177449652600",
@@ -815,7 +863,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/kouta25djk/status/2132450177449652600"
+    "sourceUrl": "https://x.com/kouta25djk/status/2132450177449652600",
+    "flyerUrl": "/flyers/x-2132450177449652600.jpg"
   },
   {
     "id": "x-2132391016225464763",
@@ -832,7 +881,8 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/monokumaP/status/2132391016225464763"
+    "sourceUrl": "https://x.com/monokumaP/status/2132391016225464763",
+    "flyerUrl": ""
   },
   {
     "id": "x-2131706882439954715",
@@ -849,6 +899,7 @@ export const realEvents: EventSeed[] = [
       "アニソン"
     ],
     "ticketUrl": "",
-    "sourceUrl": "https://x.com/unite_notes/status/2131706882439954715"
+    "sourceUrl": "https://x.com/unite_notes/status/2131706882439954715",
+    "flyerUrl": "/flyers/x-2131706882439954715.jpg"
   }
 ];

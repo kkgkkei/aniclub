@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Flyer } from "@/components/flyer";
+import { FlyerFull } from "@/components/flyer";
 import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
@@ -50,16 +50,7 @@ export function EventView({
 
   return (
     <article>
-      <Flyer
-        title={event.title}
-        date={event.date}
-        area={event.area}
-        flyerUrl={event.flyerUrl}
-        ended={ended}
-        eager
-        titleClass="text-[2rem] sm:text-5xl"
-        className="h-[52vh] min-h-[300px] max-h-[560px]"
-      />
+      <FlyerFull title={event.title} date={event.date} area={event.area} flyerUrl={event.flyerUrl} ended={ended} />
       <div className="relative z-10 mx-auto -mt-6 max-w-3xl rounded-t-[28px] bg-[#0c0b10] px-4 pt-5">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-[#b8fff8]">
           ← カレンダーへ
@@ -95,7 +86,8 @@ export function EventView({
         ) : null}
 
         <div className="mt-6 rounded-[24px] border border-white/10 bg-[#14121c] p-4">
-          <h2 className="font-display text-2xl">参加表明</h2>
+          <h1 className="font-display text-2xl leading-snug sm:text-3xl">{event.title}</h1>
+        <h2 className="font-display mt-5 text-xl">参加表明</h2>
           {isPreviewBuild() ? (
             <p className="mt-2 text-sm text-[#ffe9a0]">プレビュー版：参加表明はこの端末にだけ保存されます</p>
           ) : null}

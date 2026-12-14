@@ -1,51 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { Flyer } from "@/components/flyer";
+import { FlyerThumb } from "@/components/flyer";
 import { RsvpButtons } from "@/components/rsvp-buttons";
-import { formatTimeRange, todayJst } from "@/lib/format";
+import { formatDayHeading, formatTimeRange, todayJst } from "@/lib/format";
 import type { EventRecord } from "@/lib/types";
 
 export function EventCard({ event, eager = false }: { event: EventRecord; eager?: boolean }) {
   const ended = event.date < todayJst();
+  const place = event.venue || event.area;
   return (
-    <article className="rise overflow-hidden rounded-[28px] border border-white/10 bg-[#14121c] shadow-[0_24px_50px_rgba(0,0,0,.35)]">
+    <article className="rise flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#14121c] shadow-[0_12px_30px_rgba(0,0,0,.3)]">
       <Link href={`/events/${event.id}`} className="block">
-        <Flyer
+        <FlyerThumb
           title={event.title}
           date={event.date}
-          area={event.area}
           flyerUrl={event.flyerUrl}
           ended={ended}
           eager={eager}
-          className="aspect-[4/5]"
         />
       </Link>
-      <div className="space-y-3 p-4">
-        <div className="flex items-start justify-between gap-3 text-sm">
-          <p className="font-num whitespace-nowrap text-base text-[#f7f4ef]">
-            {formatTimeRange(event.openTime, event.closeTime)}
-            <span className="ml-1 text-xs text-[#d5d0e0]">JST</span>
-          </p>
-          {event.price ? (
-            <p className="max-w-[58%] text-right text-sm leading-snug text-[#f7f4ef]">{event.price}</p>
-          ) : null}
+      <div className="flex flex-1 flex-col gap-1 p-2.5">
+        <p className="font-num flex flex-wrap items-baseline gap-x-1.5 text-[11px] leading-tight text-[#b8fff8]">
+          <span>{formatDayHeading(event.date)}</span>
+          {event.openTime ? <span className="text-[#d5d0e0]">{formatTimeRange(event.openTime, event.closeTime)}</span> : null}
+        </p>
+        <Link href={`/events/${event.id}`} className="block">
+          <h3 className="line-clamp-2 text-[13px] font-bold leading-snug text-[#f7f4ef]">{event.title}</h3>
+        </Link>
+        <p className="truncate text-[11px] leading-tight text-[#d5d0e0]">
+          {place ? (
+            <>
+              {event.area && event.venue && !event.venue.includes(event.area) ? (
+                <span className="mr-1 text-[#ffb7cb]">{event.area}</span>
+              ) : null}
+              {place}
+            </>
+          ) : (
+            "会場は告知を確認"
+          )}
+        </p>
+        <div className="mt-auto pt-1.5">
+          <RsvpButtons
+            compact
+            eventId={event.id}
+            initial={{ going: event.goingCount, interested: event.interestedCount }}
+          />
         </div>
-        <p className="text-sm text-[#d5d0e0]">{event.venue || "会場は告知を確認"}</p>
-        {event.djs.length ? <p className="text-sm">{event.djs.join(" / ")}</p> : null}
-        {event.tags.length ? (
-          <ul className="flex flex-wrap gap-1.5">
-            {event.tags.map((tag) => (
-              <li key={tag} className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-[#d5d0e0]">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <RsvpButtons
-          eventId={event.id}
-          initial={{ going: event.goingCount, interested: event.interestedCount }}
-        />
       </div>
     </article>
   );
