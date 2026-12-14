@@ -8,7 +8,7 @@ import { isPreviewBuild } from "./paths";
 import { previewEvent, previewEvents, previewItems, previewSettings } from "./preview-data";
 import { realEvents, SEED_VERSION, FLYER_VERSION } from "./real-events";
 import postBackfill from "./post-backfill.json";
-import { canonicalSource, titleKey, type IngestEvent } from "./ingest";
+import { canonicalSource, similarTitle, titleKey, type IngestEvent } from "./ingest";
 import type {
   AffiliateDraft,
   AffiliateItem,
@@ -51,6 +51,7 @@ const globalStore = globalThis as unknown as {
   anikuraBoot?: Promise<Ctx>;
   anikuraClose?: () => Promise<void>;
   anikuraMigrated?: boolean;
+  anikuraSql?: SqlClient;
 };
 
 function toPg(statement: string) {
@@ -160,6 +161,7 @@ async function connect() {
       .then(async ({ ctx, sql }) => {
         globalStore.anikuraClose = sql.close;
         migratedTags = await applyMigrations(sql);
+        globalStore.anikuraSql = sql;
         globalStore.anikura = ctx;
         globalStore.anikuraMigrated = true;
         return ctx;
@@ -307,6 +309,38 @@ function mapItem(row: any): AffiliateItem {
   };
 }
 
+
+/**
+ * One entry per person: rows are the same person when they share an X user id (x-<id> token)
+ * or the same X handle. The X-login row wins over a guest copy.
+ */
+function samePerson(a: { xHandle?: unknown; nickname?: unknown }, b: { xHandle?: unknown; nickname?: unknown }) {
+  const ha = String(a.xHandle ?? "").toLowerCase();
+  const hb = String(b.xHandle ?? "").toLowerCase();
+  return Boolean(ha && hb && ha === hb);
+}
+
+function dedupePeopleByEvent<T extends { eventId: string; status?: unknown; browserToken?: unknown; xHandle?: unknown }>(rows: T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) groups.set(row.eventId, [...(groups.get(row.eventId) ?? []), row]);
+  return [...groups.values()].flatMap((group) => dedupePeople(group));
+}
+
+function dedupePeople<T extends { browserToken?: unknown; xHandle?: unknown }>(rows: T[]): T[] {
+  const keyOf = (row: T) => {
+    const h = String(row.xHandle ?? "").trim().replace(/^@/, "").toLowerCase();
+    return h ? "h:" + h : "t:" + String(row.browserToken ?? "");
+  };
+  const chosen = new Map<string, T>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    const prev = chosen.get(key);
+    if (!prev || (!String(prev.browserToken ?? "").startsWith("x-") && String(row.browserToken ?? "").startsWith("x-"))) chosen.set(key, row);
+  }
+  const keep = new Set(chosen.values());
+  return rows.filter((row) => keep.has(row));
+}
+
 function mapAttendee(row: any): Attendee {
   return {
     nickname: row.nickname,
@@ -323,16 +357,15 @@ async function countMap(ctx: Ctx) {
     .select({
       eventId: ctx.s.rsvps.eventId,
       status: ctx.s.rsvps.status,
-      n: count(),
+      browserToken: ctx.s.rsvps.browserToken,
+      xHandle: ctx.s.rsvps.xHandle,
     })
-    .from(ctx.s.rsvps)
-    .groupBy(ctx.s.rsvps.eventId, ctx.s.rsvps.status);
+    .from(ctx.s.rsvps);
   const map = new Map<string, Counts>();
-  for (const row of rows) {
+  for (const row of dedupePeopleByEvent(rows)) {
     const current = map.get(row.eventId) ?? { going: 0, interested: 0 };
-    const n = Number(row.n);
-    if (row.status === "interested") current.interested += n;
-    else current.going += n;
+    if (row.status === "interested") current.interested += 1;
+    else current.going += 1;
     map.set(row.eventId, current);
   }
   return map;
@@ -468,6 +501,7 @@ async function faceMap(ctx: Ctx) {
     for (const row of rows) {
       if (row.status !== status) continue;
       const list = map.get(row.eventId) ?? [];
+      if (list.some((f) => samePerson(f, row))) continue;
       if (list.length < 4) list.push({ nickname: row.nickname, xHandle: row.xHandle ?? "", avatarUrl: row.avatarUrl ?? "" });
       map.set(row.eventId, list);
     }
@@ -492,7 +526,7 @@ export async function listAttendees(eventId: string): Promise<Attendee[]> {
     .from(ctx.s.rsvps)
     .where(eq(ctx.s.rsvps.eventId, eventId))
     .orderBy(asc(ctx.s.rsvps.createdAt));
-  return rows
+  return dedupePeople(rows)
     .map(mapAttendee)
     .sort((a: Attendee, b: Attendee) => {
       if (a.status !== b.status) return a.status === "going" ? -1 : 1;
@@ -627,6 +661,9 @@ export async function upsertRsvp(input: {
   xHandle: string;
   avatarUrl?: string;
   status: RsvpStatus;
+  /** Guest browser token (sent even when signed in), used to recognise the same person after logout. */
+  browserToken?: string | null;
+  signedIn?: boolean;
 }) {
   const ctx = await getCtx();
   const event = await ctx.db
@@ -634,6 +671,30 @@ export async function upsertRsvp(input: {
     .from(ctx.s.events)
     .where(eq(ctx.s.events.id, input.eventId));
   if (!event[0]) return null;
+  const tokens = [input.token];
+  let linked: { xUserId: string; xHandle: string } | null = null;
+  if (input.browserToken) {
+    if (input.signedIn && input.token.startsWith("x-")) {
+      await linkBrowser(input.browserToken, input.token.slice(2), input.xHandle);
+    } else if (!input.signedIn) {
+      linked = await linkedXUser(input.browserToken);
+      if (linked) tokens.push("x-" + linked.xUserId);
+    }
+  }
+  const own = await findOwnRsvp(input.eventId, tokens, input.signedIn ? "" : input.xHandle || linked?.xHandle || "");
+  if (own && own.browserToken !== input.token) {
+    // Same person already has an RSVP under another token (e.g. X login before logout): update it.
+    const verified = String(own.browserToken).startsWith("x-");
+    await ctx.db
+      .update(ctx.s.rsvps)
+      .set(
+        verified
+          ? { status: input.status }
+          : { status: input.status, nickname: input.nickname, xHandle: input.xHandle },
+      )
+      .where(eq(ctx.s.rsvps.id, own.id));
+    return snapshot(input.eventId);
+  }
   await ctx.db
     .insert(ctx.s.rsvps)
     .values({
@@ -658,24 +719,46 @@ export async function upsertRsvp(input: {
   return snapshot(input.eventId);
 }
 
-export async function deleteRsvp(eventId: string, token: string) {
+async function visitorTokens(token: string, browserToken?: string | null) {
+  const tokens = [token];
+  if (browserToken) {
+    if (browserToken !== token) tokens.push(browserToken);
+    const linked = await linkedXUser(browserToken);
+    if (linked && !tokens.includes("x-" + linked.xUserId)) tokens.push("x-" + linked.xUserId);
+  }
+  return tokens;
+}
+
+export async function deleteRsvp(eventId: string, token: string, browserToken?: string | null) {
   const ctx = await getCtx();
-  await ctx.db
-    .delete(ctx.s.rsvps)
-    .where(and(eq(ctx.s.rsvps.eventId, eventId), eq(ctx.s.rsvps.browserToken, token)));
+  const tokens = await visitorTokens(token, browserToken);
+  for (const t of tokens) {
+    await ctx.db
+      .delete(ctx.s.rsvps)
+      .where(and(eq(ctx.s.rsvps.eventId, eventId), eq(ctx.s.rsvps.browserToken, t)));
+  }
   return snapshot(eventId);
 }
 
-export async function listMine(token: string): Promise<MineRsvp[]> {
+export async function listMine(token: string, browserToken?: string | null): Promise<MineRsvp[]> {
   const ctx = await getCtx();
-  const rows = await ctx.db.select().from(ctx.s.rsvps).where(eq(ctx.s.rsvps.browserToken, token));
-  return rows.map((row: any) => ({
-    eventId: row.eventId,
-    status: row.status === "interested" ? "interested" : "going",
-    nickname: row.nickname,
-    xHandle: row.xHandle ?? "",
-    avatarUrl: row.avatarUrl ?? "",
-  }));
+  const tokens = await visitorTokens(token, browserToken);
+  const out = new Map<string, MineRsvp>();
+  // Later tokens only fill events not already covered by the primary token.
+  for (const t of tokens) {
+    const rows = await ctx.db.select().from(ctx.s.rsvps).where(eq(ctx.s.rsvps.browserToken, t));
+    for (const row of rows) {
+      if (out.has(row.eventId)) continue;
+      out.set(row.eventId, {
+        eventId: row.eventId,
+        status: row.status === "interested" ? "interested" : "going",
+        nickname: row.nickname,
+        xHandle: row.xHandle ?? "",
+        avatarUrl: row.avatarUrl ?? "",
+      });
+    }
+  }
+  return [...out.values()];
 }
 
 export async function consumeRate(bucket: string, limit: number, windowMs: number) {
@@ -705,6 +788,8 @@ export type IngestReport = {
   inserted: { id: string; title: string; date: string }[];
   updated: { id: string; title: string; date: string; fields: string[] }[];
   unchanged: { id: string; title: string; date: string }[];
+  /** Incoming events matched to an existing row on the same date by similar title (not inserted). */
+  merged: { id: string; title: string; date: string; incomingTitle: string; fields: string[] }[];
   past: number;
 };
 
@@ -726,14 +811,21 @@ export async function ingestEvents(events: IngestEvent[], options: { dryRun?: bo
     byTitle.set(titleKey(row.title, row.eventDate), row);
   };
   rows.forEach(index);
-  const report: IngestReport = { inserted: [], updated: [], unchanged: [], past: 0 };
+  const report: IngestReport = { inserted: [], updated: [], unchanged: [], merged: [], past: 0 };
   const now = new Date().toISOString();
   for (const event of events) {
     if (event.date < options.today) report.past += 1;
-    const found =
+    let found =
       (event.id ? byId.get(event.id) : undefined) ??
       (event.sourceUrl ? bySource.get(canonicalSource(event.sourceUrl)) : undefined) ??
       byTitle.get(titleKey(event.title, event.date));
+    // Same date + similar title (case / width / kana-vs-Latin / vol. suffix insensitive, containment):
+    // treat as the same event instead of inserting a duplicate.
+    let similar = false;
+    if (!found) {
+      found = rows.find((row) => row.eventDate === event.date && similarTitle(row.title, event.title));
+      if (found) similar = true;
+    }
     const post = event.post;
     const wanted: Record<string, unknown> = {
       title: event.title,
@@ -762,7 +854,7 @@ export async function ingestEvents(events: IngestEvent[], options: { dryRun?: bo
       const id = event.id || "ing-" + createHash("sha1").update(titleKey(event.title, event.date)).digest("hex").slice(0, 16);
       summary.id = id;
       report.inserted.push(summary);
-      if (options.dryRun) continue;
+      const pending = options.dryRun;
       const values = {
         id,
         title: event.title,
@@ -789,7 +881,8 @@ export async function ingestEvents(events: IngestEvent[], options: { dryRun?: bo
         createdAt: now,
         updatedAt: now,
       };
-      await ctx.db.insert(ctx.s.events).values(values);
+      if (!pending) await ctx.db.insert(ctx.s.events).values(values);
+      rows.push({ ...values });
       index({ ...values });
       continue;
     }
@@ -798,9 +891,21 @@ export async function ingestEvents(events: IngestEvent[], options: { dryRun?: bo
       if (value === "" || value === undefined) continue;
       if (key === "flyerUrl" && found.flyerUrl) continue;
       if (key === "sourceUrl" && found.sourceUrl && canonicalSource(found.sourceUrl) === canonicalSource(String(value))) continue;
+      // Similar-title match: only fill fields that are empty on the existing row, so the
+      // kept event keeps its own title, source post and details.
+      if (similar && found[key] && found[key] !== "[]") continue;
       if (found[key] !== value) patch[key] = value;
     }
     const fields = Object.keys(patch);
+    if (similar) {
+      report.merged.push({ id: found.id, title: found.title, date: found.eventDate, incomingTitle: event.title, fields });
+      if (fields.length && !options.dryRun) {
+        await ctx.db.update(ctx.s.events).set({ ...patch, updatedAt: now }).where(eq(ctx.s.events.id, found.id));
+        Object.assign(found, patch);
+        index(found);
+      }
+      continue;
+    }
     if (!fields.length) {
       report.unchanged.push(summary);
       continue;
@@ -808,7 +913,76 @@ export async function ingestEvents(events: IngestEvent[], options: { dryRun?: bo
     report.updated.push({ ...summary, fields });
     if (options.dryRun) continue;
     await ctx.db.update(ctx.s.events).set({ ...patch, updatedAt: now }).where(eq(ctx.s.events.id, found.id));
-    index({ ...found, ...patch });
+    Object.assign(found, patch);
+    index(found);
   }
   return report;
+}
+
+// ---- browser <-> X account links (avoid duplicate RSVPs after logging out) -----------------
+
+async function rawSql(): Promise<SqlClient> {
+  await getCtx();
+  return globalStore.anikuraSql!;
+}
+
+/** Remembers that this browser (guest token) belongs to the X user who is logged in. */
+export async function linkBrowser(browserToken: string, xUserId: string, xHandle: string) {
+  const sql = await rawSql();
+  await sql.all(
+    "INSERT INTO browser_links (browser_token, x_user_id, x_handle, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (browser_token) DO UPDATE SET x_user_id = excluded.x_user_id, x_handle = excluded.x_handle, updated_at = excluded.updated_at",
+    [browserToken, xUserId, xHandle.toLowerCase(), new Date().toISOString()],
+  );
+}
+
+export async function linkedXUser(browserToken: string): Promise<{ xUserId: string; xHandle: string } | null> {
+  const sql = await rawSql();
+  const rows = await sql.all("SELECT x_user_id, x_handle FROM browser_links WHERE browser_token = ?", [browserToken]);
+  return rows[0] ? { xUserId: String(rows[0].x_user_id), xHandle: String(rows[0].x_handle ?? "") } : null;
+}
+
+/**
+ * Moves RSVPs made as a guest from this browser into the X user's RSVPs (one per event).
+ * When the X user already has an RSVP for the event, the guest copy is dropped.
+ */
+export async function mergeGuestRsvps(browserToken: string, xUserId: string) {
+  const ctx = await getCtx();
+  const xToken = "x-" + xUserId;
+  const guest = await ctx.db.select().from(ctx.s.rsvps).where(eq(ctx.s.rsvps.browserToken, browserToken));
+  const changed: string[] = [];
+  for (const row of guest) {
+    const mine = await ctx.db
+      .select({ id: ctx.s.rsvps.id })
+      .from(ctx.s.rsvps)
+      .where(and(eq(ctx.s.rsvps.eventId, row.eventId), eq(ctx.s.rsvps.browserToken, xToken)));
+    if (mine[0]) {
+      await ctx.db.delete(ctx.s.rsvps).where(eq(ctx.s.rsvps.id, row.id));
+    } else {
+      await ctx.db.update(ctx.s.rsvps).set({ browserToken: xToken }).where(eq(ctx.s.rsvps.id, row.id));
+    }
+    changed.push(row.eventId);
+  }
+  return changed;
+}
+
+type RsvpRow = { id: string; browserToken: string; xHandle: string; nickname: string };
+
+/**
+ * Finds the RSVP this visitor already has for an event: by token, by the X account linked to
+ * this browser, or by the same X handle (a guest typing the handle of an existing participant).
+ */
+async function findOwnRsvp(eventId: string, tokens: string[], handle: string): Promise<RsvpRow | null> {
+  const ctx = await getCtx();
+  const rows: any[] = await ctx.db.select().from(ctx.s.rsvps).where(eq(ctx.s.rsvps.eventId, eventId)).orderBy(asc(ctx.s.rsvps.createdAt));
+  for (const token of tokens) {
+    const hit = rows.find((r) => r.browserToken === token);
+    if (hit) return hit;
+  }
+  const h = handle.trim().replace(/^@/, "").toLowerCase();
+  if (h) {
+    const hits = rows.filter((r) => String(r.xHandle ?? "").toLowerCase() === h);
+    // Prefer the X-login row.
+    return hits.find((r) => String(r.browserToken).startsWith("x-")) ?? hits[0] ?? null;
+  }
+  return null;
 }

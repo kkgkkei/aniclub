@@ -26,7 +26,8 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ignored: true });
   }
   const user = sessionUser(request);
-  const token = user ? userToken(user) : parseToken(request.headers.get("x-browser-token"));
+  const browserToken = parseToken(request.headers.get("x-browser-token"));
+  const token = user ? userToken(user) : browserToken;
   const status = parseStatus(record.status);
   const eventId = String(record.eventId ?? "");
   if (!token || !status || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) {
@@ -44,6 +45,8 @@ export async function POST(request: Request) {
     nickname: nickname.nickname,
     xHandle: handle.xHandle,
     avatarUrl: user?.image ?? "",
+    browserToken,
+    signedIn: Boolean(user),
   });
   if (!saved) return jsonError("イベントが見つかりません。", 404);
   revalidateEventPages(eventId);
@@ -60,10 +63,11 @@ export async function DELETE(request: Request) {
     return Response.json({ ok: true, ignored: true });
   }
   const user = sessionUser(request);
-  const token = user ? userToken(user) : parseToken(request.headers.get("x-browser-token"));
+  const browserToken = parseToken(request.headers.get("x-browser-token"));
+  const token = user ? userToken(user) : browserToken;
   const eventId = String(record.eventId ?? "");
   if (!token || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) return jsonError("入力を確認してください。", 400);
-  const saved = await deleteRsvp(eventId, token);
+  const saved = await deleteRsvp(eventId, token, browserToken);
   revalidateEventPages(eventId);
   return Response.json({ ok: true, ...saved });
 }

@@ -149,3 +149,112 @@ export function parseIngest(input: unknown): { events: IngestEvent[]; errors: st
   });
   return { events, errors };
 }
+
+// ---- duplicate detection by date + similar title -------------------------------------------
+
+const KANA_ROMAJI: Record<string, string> = {
+  きゃ:"kya",きゅ:"kyu",きょ:"kyo",しゃ:"sha",しゅ:"shu",しょ:"sho",ちゃ:"cha",ちゅ:"chu",ちょ:"cho",にゃ:"nya",にゅ:"nyu",にょ:"nyo",
+  ひゃ:"hya",ひゅ:"hyu",ひょ:"hyo",みゃ:"mya",みゅ:"myu",みょ:"myo",りゃ:"rya",りゅ:"ryu",りょ:"ryo",ぎゃ:"gya",ぎゅ:"gyu",ぎょ:"gyo",
+  じゃ:"ja",じゅ:"ju",じょ:"jo",びゃ:"bya",びゅ:"byu",びょ:"byo",ぴゃ:"pya",ぴゅ:"pyu",ぴょ:"pyo",ふぁ:"fa",ふぃ:"fi",ふぇ:"fe",ふぉ:"fo",
+  てぃ:"ti",でぃ:"di",とぅ:"tu",どぅ:"du",うぃ:"wi",うぇ:"we",うぉ:"wo",ゔぁ:"va",ゔぃ:"vi",ゔぇ:"ve",ゔぉ:"vo",しぇ:"she",じぇ:"je",ちぇ:"che",
+  あ:"a",い:"i",う:"u",え:"e",お:"o",か:"ka",き:"ki",く:"ku",け:"ke",こ:"ko",さ:"sa",し:"shi",す:"su",せ:"se",そ:"so",
+  た:"ta",ち:"chi",つ:"tsu",て:"te",と:"to",な:"na",に:"ni",ぬ:"nu",ね:"ne",の:"no",は:"ha",ひ:"hi",ふ:"fu",へ:"he",ほ:"ho",
+  ま:"ma",み:"mi",む:"mu",め:"me",も:"mo",や:"ya",ゆ:"yu",よ:"yo",ら:"ra",り:"ri",る:"ru",れ:"re",ろ:"ro",わ:"wa",を:"o",ん:"n",
+  が:"ga",ぎ:"gi",ぐ:"gu",げ:"ge",ご:"go",ざ:"za",じ:"ji",ず:"zu",ぜ:"ze",ぞ:"zo",だ:"da",ぢ:"ji",づ:"zu",で:"de",ど:"do",
+  ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",ぱ:"pa",ぴ:"pi",ぷ:"pu",ぺ:"pe",ぽ:"po",ゔ:"vu",ぁ:"a",ぃ:"i",ぅ:"u",ぇ:"e",ぉ:"o",
+};
+
+function kanaToRomaji(text: string) {
+  // katakana -> hiragana
+  let h = "";
+  for (const ch of text) {
+    const code = ch.charCodeAt(0);
+    h += code >= 0x30a1 && code <= 0x30f6 && code !== 0x30fc ? String.fromCharCode(code - 0x60) : ch;
+  }
+  let out = "";
+  for (let i = 0; i < h.length; i++) {
+    const two = h.slice(i, i + 2);
+    if (KANA_ROMAJI[two]) { out += KANA_ROMAJI[two]; i++; continue; }
+    const one = h[i];
+    if (one === "っ") {
+      const next = KANA_ROMAJI[h.slice(i + 1, i + 3)] ?? KANA_ROMAJI[h[i + 1]] ?? "";
+      out += next[0] ?? "";
+      continue;
+    }
+    if (one === "ー") {
+      const m = out.match(/[aeiou]$/);
+      if (m) out += m[0];
+      continue;
+    }
+    out += KANA_ROMAJI[one] ?? one;
+  }
+  return out;
+}
+
+/** Loose comparable form: romaji, letters only, long vowels collapsed, no spaces. */
+export function looseTitle(title: string): string {
+  let t = kanaToRomaji(title.normalize("NFKC").toLowerCase());
+  t = t.replace(/[^a-z0-9]+/g, "");
+  t = t.replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u").replace(/aa/g, "a").replace(/ee/g, "e").replace(/ii/g, "i");
+  t = t.replace(/l/g, "r");
+  return t;
+}
+
+function stripSuffixes(title: string): string {
+  let t = title.normalize("NFKC").toLowerCase();
+  t = t.replace(/(vol|v|part|lp|leap)\.?\s*\d+/g, " ");
+  t = t.replace(/第\s*\d+\s*[回巻弾章]?/g, " ");
+  t = t.replace(/\d+\s*周年/g, " ");
+  t = t.replace(/[~〜～(（\[【].*?[~〜～)）\]】]/g, " ");
+  return t;
+}
+
+/** Volume / edition numbers written in a title (vol.11, #3, 第5回 ...). */
+function editionNumbers(title: string): string[] {
+  const t = title.normalize("NFKC").toLowerCase();
+  const out: string[] = [];
+  for (const m of t.matchAll(/(?:vol|v|part|lp|leap)\.?\s*(\d+)|第\s*(\d+)|#\s*(\d+)/g)) out.push(String(Number(m[1] ?? m[2] ?? m[3])));
+  return out;
+}
+
+function hasKana(s: string) {
+  return /[\u3040-\u30ff]/.test(s);
+}
+
+function skeleton(s: string) {
+  return s.replace(/[aeiou]/g, "").replace(/r/g, "");
+}
+
+function bigrams(s: string) {
+  const set = new Map<string, number>();
+  for (let i = 0; i < s.length - 1; i++) set.set(s.slice(i, i + 2), (set.get(s.slice(i, i + 2)) ?? 0) + 1);
+  return set;
+}
+
+function dice(a: string, b: string) {
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const A = bigrams(a), B = bigrams(b);
+  let overlap = 0;
+  for (const [k, n] of A) overlap += Math.min(n, B.get(k) ?? 0);
+  return (2 * overlap) / (a.length - 1 + b.length - 1);
+}
+
+/** True when two titles on the same date probably name the same event. */
+export function similarTitle(a: string, b: string): boolean {
+  const ea = editionNumbers(a), eb = editionNumbers(b);
+  if (ea.length && eb.length && ea.join(",") !== eb.join(",")) return false;
+  const la = looseTitle(stripSuffixes(a));
+  const lb = looseTitle(stripSuffixes(b));
+  if (!la || !lb) return false;
+  if (la === lb) return true;
+  const [short, long] = la.length <= lb.length ? [la, lb] : [lb, la];
+  if (short.length >= 4 && long.includes(short) && short.length / long.length >= 0.5) return true;
+  if (dice(la, lb) >= 0.75) return true;
+  // Kana spelling vs. Latin spelling of the same name (パークビーツ / PARK BEATS): compare consonant skeletons.
+  if (hasKana(a) !== hasKana(b)) {
+    const sa = skeleton(la), sb = skeleton(lb);
+    if (sa.length >= 4 && sa === sb) return true;
+  }
+  return false;
+}

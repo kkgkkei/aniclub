@@ -559,24 +559,6 @@ export const realEvents: EventSeed[] = [
     "flyerUrl": "/flyers/x-2130966251241402685.jpg"
   },
   {
-    "id": "x-2132490523491631359",
-    "title": "パークビーツ 5周年",
-    "description": "「毎回異常に盛り上がる超パーティー系アニクラ」（出演者の告知より）。",
-    "date": "2027-01-16",
-    "openTime": "",
-    "closeTime": "",
-    "venue": "",
-    "area": "",
-    "price": "",
-    "djs": [],
-    "tags": [
-      "アニソン"
-    ],
-    "ticketUrl": "",
-    "sourceUrl": "https://x.com/djshimamura/status/2132490523491631359",
-    "flyerUrl": "/flyers/x-2132490523491631359.jpg"
-  },
-  {
     "id": "x-2131715546597179412",
     "title": "Vocaloid Standard Regulation VOL.10（ボカスタレ）",
     "description": "ボーカロイドオンリーDJパーティ。",
@@ -847,24 +829,6 @@ export const realEvents: EventSeed[] = [
     "ticketUrl": "",
     "sourceUrl": "https://x.com/tkymsandayo/status/2132267118330892490",
     "flyerUrl": "/flyers/x-2132267118330892490.jpg"
-  },
-  {
-    "id": "x-2132450177449652600",
-    "title": "オタホイ",
-    "description": "福岡発の懐古系アニクラ。",
-    "date": "2027-02-21",
-    "openTime": "",
-    "closeTime": "",
-    "venue": "",
-    "area": "福岡",
-    "price": "",
-    "djs": [],
-    "tags": [
-      "アニソン"
-    ],
-    "ticketUrl": "",
-    "sourceUrl": "https://x.com/kouta25djk/status/2132450177449652600",
-    "flyerUrl": "/flyers/x-2132450177449652600.jpg"
   },
   {
     "id": "x-2132391016225464763",

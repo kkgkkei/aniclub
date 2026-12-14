@@ -59,7 +59,8 @@ async function main() {
   show("+ insert   ", report.inserted);
   show("~ update   ", report.updated, (i) => "  [" + report.updated[i].fields.join(",") + "]");
   console.log("  = unchanged " + report.unchanged.length);
-  console.log("inserted " + report.inserted.length + ", updated " + report.updated.length + ", unchanged " + report.unchanged.length + ", past(not in default list) " + report.past + (dryRun ? "  (nothing written)" : ""));
+  for (const m of report.merged) console.log("  ~ merged   " + m.date + " " + m.incomingTitle + " -> existing " + m.title + " (" + m.id + ")" + (m.fields.length ? "  [filled " + m.fields.join(",") + "]" : ""));
+  console.log("inserted " + report.inserted.length + ", updated " + report.updated.length + ", unchanged " + report.unchanged.length + ", merged(similar title) " + report.merged.length + ", past(not in default list) " + report.past + (dryRun ? "  (nothing written)" : ""));
   await closeDatabase();
 }
 
