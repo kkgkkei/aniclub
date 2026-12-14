@@ -22,6 +22,39 @@ type RsvpContextValue = {
 const RsvpContext = createContext<RsvpContextValue | null>(null);
 const TOKEN_KEY = "anikura.token";
 const PROFILE_KEY = "anikura.profile";
+const PREVIEW_KEY = "anikura.preview.rsvps";
+const previewMode = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1";
+
+function readPreview(): MineRsvp[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PREVIEW_KEY) || "[]") as MineRsvp[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function previewState(rows: MineRsvp[]) {
+  const mine: Record<string, MineRsvp> = {};
+  const counts: Record<string, Counts> = {};
+  const attendees: Record<string, Attendee[]> = {};
+  for (const row of rows) {
+    mine[row.eventId] = row;
+    counts[row.eventId] = {
+      going: row.status === "going" ? 1 : 0,
+      interested: row.status === "interested" ? 1 : 0,
+    };
+    attendees[row.eventId] = [
+      {
+        nickname: row.nickname,
+        xHandle: row.xHandle,
+        status: row.status,
+        createdAt: "",
+      },
+    ];
+  }
+  return { mine, counts, attendees };
+}
 
 export function useRsvp() {
   const value = useContext(RsvpContext);
@@ -52,6 +85,25 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
     }
     tokenRef.current = token;
     const saved = localStorage.getItem(PROFILE_KEY);
+    if (previewMode) {
+      const profileJson = saved;
+      queueMicrotask(() => {
+        if (profileJson) {
+          try {
+            const parsed = JSON.parse(profileJson) as Profile;
+            if (parsed.nickname) setProfile(parsed);
+          } catch {
+            localStorage.removeItem(PROFILE_KEY);
+          }
+        }
+        const stored = previewState(readPreview());
+        setMine(stored.mine);
+        setCounts(stored.counts);
+        setAttendees(stored.attendees);
+        setReady(true);
+      });
+      return;
+    }
     fetch("/api/rsvp/mine", { headers: { "x-browser-token": token } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { rsvps?: MineRsvp[] } | null) => {
@@ -95,6 +147,19 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
   async function send(eventId: string, status: RsvpStatus, nextProfile: Profile) {
     setPendingId(eventId);
     setToast("");
+    if (previewMode) {
+      const next = readPreview().filter((row) => row.eventId !== eventId);
+      next.push({ eventId, status, nickname: nextProfile.nickname, xHandle: nextProfile.xHandle });
+      localStorage.setItem(PREVIEW_KEY, JSON.stringify(next));
+      const stored = previewState(next);
+      setMine(stored.mine);
+      setCounts(stored.counts);
+      setAttendees(stored.attendees);
+      setToast(status === "going" ? "「行く」で参加表明しました" : "「気になる」にしました");
+      setSheet(null);
+      setPendingId(null);
+      return;
+    }
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
@@ -155,6 +220,17 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       cancel(eventId) {
         void (async () => {
           setPendingId(eventId);
+          if (previewMode) {
+            const next = readPreview().filter((row) => row.eventId !== eventId);
+            localStorage.setItem(PREVIEW_KEY, JSON.stringify(next));
+            const stored = previewState(next);
+            setMine(stored.mine);
+            setCounts((current) => ({ ...current, ...stored.counts, [eventId]: stored.counts[eventId] ?? { going: 0, interested: 0 } }));
+            setAttendees((current) => ({ ...current, [eventId]: stored.attendees[eventId] ?? [] }));
+            setToast("参加表明を取り消しました");
+            setPendingId(null);
+            return;
+          }
           try {
             const res = await fetch("/api/rsvp", {
               method: "DELETE",

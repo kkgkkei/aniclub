@@ -46,6 +46,8 @@ npm run db:seed
 
 SQLite ファイルは Vercel 上では残りません。`DATABASE_URL` がないとビルドが失敗します。
 
+GitHub Pages の見本（https://kkgkkei.github.io/aniclub/）は `npm run build:pages` の `out/` です。参加表明はその端末だけに残り、管理画面は含まれません。本番は上の Vercel 手順です。
+
 ### 環境変数
 
 | 変数 | 必須 | 内容 |

@@ -4,6 +4,7 @@ import { EventView } from "@/components/event-view";
 import { getEvent, getSettings, listAffiliateItems, listAttendees } from "@/lib/db";
 import { formatDayHeading } from "@/lib/format";
 import { pageOrigin } from "@/lib/origin";
+import { isPreviewBuild } from "@/lib/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         initialAttendees={attendees}
         items={items}
         settings={settings}
-        pageUrl={`${origin}/events/${event.id}`}
+        pageUrl={`${origin}/events/${event.id}${isPreviewBuild() ? "/" : ""}`}
       />
     </main>
   );

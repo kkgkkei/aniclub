@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { and, asc, count, eq } from "drizzle-orm";
+import { isPreviewBuild } from "./paths";
+import { previewEvent, previewEvents, previewItems, previewSettings } from "./preview-data";
 import { sampleEvents, sampleSettings } from "./sample";
 import type {
   AffiliateDraft,
@@ -361,6 +363,7 @@ const emptySettings = (): Settings => ({
 });
 
 export async function listEvents() {
+  if (isPreviewBuild()) return previewEvents();
   const ctx = await getCtx();
   const [rows, counts] = await Promise.all([
     ctx.db.select().from(ctx.s.events).orderBy(asc(ctx.s.events.eventDate), asc(ctx.s.events.openTime)),
@@ -370,6 +373,7 @@ export async function listEvents() {
 }
 
 export async function getEvent(id: string) {
+  if (isPreviewBuild()) return previewEvent(id);
   const ctx = await getCtx();
   const rows = await ctx.db.select().from(ctx.s.events).where(eq(ctx.s.events.id, id));
   if (!rows[0]) return null;
@@ -378,6 +382,7 @@ export async function getEvent(id: string) {
 }
 
 export async function listAttendees(eventId: string): Promise<Attendee[]> {
+  if (isPreviewBuild()) return [];
   const ctx = await getCtx();
   const rows = await ctx.db
     .select()
@@ -393,6 +398,7 @@ export async function listAttendees(eventId: string): Promise<Attendee[]> {
 }
 
 export async function listAffiliateItems(eventId?: string) {
+  if (isPreviewBuild()) return previewItems(eventId);
   const ctx = await getCtx();
   const rows = eventId
     ? await ctx.db
@@ -405,6 +411,12 @@ export async function listAffiliateItems(eventId?: string) {
 }
 
 export async function getSettings(): Promise<Settings> {
+  if (isPreviewBuild()) {
+    const settings = previewSettings();
+    const envTag = process.env.AMAZON_ASSOCIATE_TAG?.trim() ?? "";
+    if (/^[A-Za-z0-9_-]{1,40}$/.test(envTag)) settings.amazonTag = envTag;
+    return settings;
+  }
   const ctx = await getCtx();
   const rows = await ctx.db.select().from(ctx.s.settings);
   const settings = emptySettings();

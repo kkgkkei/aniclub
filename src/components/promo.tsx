@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { withAmazonTag } from "@/lib/amazon";
 import { posterPalette } from "@/lib/format";
+import { withBase } from "@/lib/paths";
 import type { AffiliateItem, Settings } from "@/lib/types";
 
 export function AdMark() {
@@ -34,7 +35,7 @@ export function AffiliateCards({ items, amazonTag }: { items: AffiliateItem[]; a
               <AdMark />
               <div className="grid grid-cols-[112px_1fr] gap-3 p-3">
                 {item.imageUrl ? (
-                  <img src={item.imageUrl} alt="" className="h-28 w-full rounded-2xl object-cover" />
+                  <img src={withBase(item.imageUrl)} alt="" className="h-28 w-full rounded-2xl object-cover" />
                 ) : (
                   <div
                     className="h-28 rounded-2xl"
@@ -75,7 +76,7 @@ export function PromoBanner({ settings }: { settings: Settings }) {
         <AdMark />
         <div className="grid gap-0 sm:grid-cols-[1.4fr_1fr]">
           {settings.bannerImage ? (
-            <img src={settings.bannerImage} alt="" className="h-44 w-full object-cover sm:h-full" />
+            <img src={withBase(settings.bannerImage)} alt="" className="h-44 w-full object-cover sm:h-full" />
           ) : (
             <div className="h-36 bg-[#211e2b]" />
           )}

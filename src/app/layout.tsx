@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { RsvpProvider } from "@/components/rsvp-provider";
+import { isPreviewBuild, withBase } from "@/lib/paths";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -62,6 +63,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </a>
             </div>
           </header>
+          {isPreviewBuild() ? (
+            <p className="border-b border-[#ffe14a]/30 bg-[#ffe14a]/10 px-4 py-2 text-center text-sm text-[#ffe9a0]">
+              プレビュー版：参加表明はこの端末にだけ保存されます
+            </p>
+          ) : null}
           {children}
           <footer className="mx-auto max-w-5xl space-y-3 px-4 py-10 text-sm leading-relaxed text-[#d5d0e0]">
             <p>
@@ -74,12 +80,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </a>
             </p>
             <p className="flex flex-wrap gap-x-4 gap-y-2">
-              <a className="underline decoration-white/30 underline-offset-4" href="/calendar.ics">
+              <a className="underline decoration-white/30 underline-offset-4" href={withBase("/calendar.ics")}>
                 カレンダーを購読（.ics）
               </a>
-              <a className="underline decoration-white/30 underline-offset-4" href="/admin">
-                管理
-              </a>
+              {isPreviewBuild() ? null : (
+                <a className="underline decoration-white/30 underline-offset-4" href="/admin">
+                  管理
+                </a>
+              )}
             </p>
           </footer>
         </RsvpProvider>

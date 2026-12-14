@@ -6,6 +6,7 @@ import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
 import { formatTimeRange, googleCalendarUrl, posterPalette, shareText, todayJst, xProfileUrl } from "@/lib/format";
+import { isPreviewBuild, withBase } from "@/lib/paths";
 import type { AffiliateItem, Attendee, EventRecord, Settings } from "@/lib/types";
 
 export function EventView({
@@ -101,6 +102,9 @@ export function EventView({
 
         <div className="mt-6 rounded-[24px] border border-white/10 bg-[#14121c] p-4">
           <h2 className="font-display text-2xl">参加表明</h2>
+          {isPreviewBuild() ? (
+            <p className="mt-2 text-sm text-[#ffe9a0]">プレビュー版：参加表明はこの端末にだけ保存されます</p>
+          ) : null}
           <div className="mt-3">
             <RsvpButtons
               eventId={event.id}
@@ -129,7 +133,7 @@ export function EventView({
           >
             Xでシェア
           </a>
-          <a className="btn btn-line" href="/calendar.ics">
+          <a className="btn btn-line" href={withBase("/calendar.ics")}>
             .ics を購読
           </a>
         </div>

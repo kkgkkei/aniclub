@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+/.preview-stash
+/public/calendar.ics
 
 # production
 /build

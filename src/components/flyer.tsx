@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatDayHeading, posterPalette } from "@/lib/format";
+import { withBase } from "@/lib/paths";
 
 export function Flyer({
   title,
@@ -32,7 +33,7 @@ export function Flyer({
     <div className={`relative overflow-hidden bg-[#100e16] ${className ?? ""}`}>
       {photo ? (
         <img
-          src={flyerUrl}
+          src={withBase(flyerUrl)}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           loading={eager ? "eager" : "lazy"}
