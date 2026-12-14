@@ -2,4 +2,4 @@
 :HL["/aniclub/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap","style"]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"-s9H686K8YCLgEaLBgEP-","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
+0:{"b":"ObkGkizCFlDFwjlT-BXrX","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
