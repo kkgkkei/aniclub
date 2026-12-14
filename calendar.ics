@@ -1,0 +1,116 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//sohganizer//anikura calendar//JP
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:アニクラ暦
+X-WR-TIMEZONE:Asia/Tokyo
+BEGIN:VTIMEZONE
+TZID:Asia/Tokyo
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:JST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:sample-sakura@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20261218T180000
+DTEND;TZID=Asia/Tokyo:20261218T223000
+SUMMARY:【サンプル】桜ノ回路 vol.0
+LOCATION:架空ライブハウス「ネオン桜」（渋谷）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。\n前売 ¥2\,000 / 当日 ¥2\,500（1ドリンク別）\n
+ DJ: DJサンプル・アオイ / DJサンプル・レン\nアニソン / 
+ ボカロ\nhttps://kkgkkei.github.io/aniclub/events/sample-sakura
+URL:https://kkgkkei.github.io/aniclub/events/sample-sakura
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-circuit@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20261220T140000
+DTEND;TZID=Asia/Tokyo:20261220T180000
+SUMMARY:【サンプル】基板実験室
+LOCATION:架空スペース「基板の部屋」（秋葉原）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。\n¥1\,500（1ドリンク別）\nDJ: DJ架空ネオン / V
+ Jサンプル・ユキ\nボカロ / VTuber\nhttps://kkgkkei.github.io/anic
+ lub/events/sample-circuit
+URL:https://kkgkkei.github.io/aniclub/events/sample-circuit
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-midnight@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20261226T230000
+DTEND;TZID=Asia/Tokyo:20261227T050000
+SUMMARY:【サンプル】真夜中の五線紙
+LOCATION:架空バー「真夜中の五線紙」（新宿）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。\n¥3\,000（1ドリンク込）\nDJ: DJサンプル・ア
+ オイ\nアニソン / 深夜\nhttps://kkgkkei.github.io/aniclub/events/sa
+ mple-midnight
+URL:https://kkgkkei.github.io/aniclub/events/sample-midnight
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-countdown@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20261231T220000
+DTEND;TZID=Asia/Tokyo:20270101T050000
+SUMMARY:【サンプル】存在しないカウントダウン
+LOCATION:架空ホール「零時の舞台裏」（新宿）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。 年末の実在イベントではありません。\n前
+ 売 ¥4\,000 / 当日 ¥4\,500\nDJ: DJサンプル・レン / DJ架空ネ
+ オン\nアニソン / ボカロ / 深夜\nhttps://kkgkkei.github.io/anicl
+ ub/events/sample-countdown
+URL:https://kkgkkei.github.io/aniclub/events/sample-countdown
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-record@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20270110T150000
+DTEND;TZID=Asia/Tokyo:20270110T190000
+SUMMARY:【サンプル】レコードの影、午後
+LOCATION:架空カフェ「レコードの影」（下北沢）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。\n無料（1オーダー制）\nDJ: DJサンプル・レン
+ \nアニソン / ゲーム音楽\nhttps://kkgkkei.github.io/aniclub/events
+ /sample-record
+URL:https://kkgkkei.github.io/aniclub/events/sample-record
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-dawn@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20270117T180000
+DTEND;TZID=Asia/Tokyo:20270117T230000
+SUMMARY:【サンプル】電脳初日の出はやりません
+LOCATION:架空クラブ「水平線」（渋谷）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。\n¥2\,500（1ドリンク別）\nDJ: VJサンプル・ユ
+ キ / DJ架空ネオン\nボカロ / VTuber\nhttps://kkgkkei.github.io/ani
+ club/events/sample-dawn
+URL:https://kkgkkei.github.io/aniclub/events/sample-dawn
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-no-flyer@anikura.calendar
+DTSTAMP:20261214T185511Z
+DTSTART;TZID=Asia/Tokyo:20261227T190000
+DTEND;TZID=Asia/Tokyo:20261227T233000
+SUMMARY:【サンプル】フライヤー未着の夜
+LOCATION:架空ルーム「名前のない箱」（中野）
+DESCRIPTION:これは実在しないサンプルイベントです\, 画面
+ 確認用の架空のアニクラです。会場も出演者もすべて
+ 架空です。 画像がないときのポスター枠の見本です。\
+ n¥1\,000\nDJ: DJサンプル・アオイ\nアニソン\nhttps://kkgkkei.g
+ ithub.io/aniclub/events/sample-no-flyer
+URL:https://kkgkkei.github.io/aniclub/events/sample-no-flyer
+END:VEVENT
+END:VCALENDAR

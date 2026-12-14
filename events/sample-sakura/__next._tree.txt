@@ -1,0 +1,6 @@
+:HL["/aniclub/_next/static/chunks/1s0oqug3gcg0d.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700&family=Outfit:wght@500;700&family=Shippori+Mincho:wght@500;700&display=swap","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"id","t":"d","k":"sample-sakura","s":[]},"h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"events","h":262240,"c":"$Q2"}]]
+0:{"b":"O0z4akr2QNmLjI4xPgu7n","t":{"t":{"s":"","h":262228,"c":"$Q1"}}}
