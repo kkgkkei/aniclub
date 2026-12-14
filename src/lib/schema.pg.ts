@@ -1,4 +1,4 @@
-import { integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const events = pgTable("events", {
   id: text("id").primaryKey(),
@@ -53,5 +53,5 @@ export const settings = pgTable("settings", {
 export const rateLimits = pgTable("rate_limits", {
   bucket: text("bucket").primaryKey(),
   hits: integer("hits").notNull(),
-  resetAt: integer("reset_at").notNull(),
+  resetAt: bigint("reset_at", { mode: "number" }).notNull(),
 });
