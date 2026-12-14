@@ -6,7 +6,7 @@ import { AvatarStack } from "@/components/avatar";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
 import { formatDayHeading, formatTimeRange, todayJst } from "@/lib/format";
-import { regionOf } from "@/lib/regions";
+import { eventRegion } from "@/lib/regions";
 import type { EventRecord } from "@/lib/types";
 
 export function EventCard({ event, eager = false }: { event: EventRecord; eager?: boolean }) {
@@ -18,7 +18,7 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
   const counts = rsvp.counts[event.id] ?? { going: event.goingCount, interested: event.interestedCount };
   const ended = event.date < todayJst();
   const place = event.venue || event.area;
-  const region = regionOf(event.venue, event.area);
+  const region = eventRegion(event);
   return (
     <article className="rise flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#14121c] shadow-[0_12px_30px_rgba(0,0,0,.3)]">
       <Link href={`/events/${event.id}`} className="block">

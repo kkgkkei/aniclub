@@ -93,10 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               広告表記：このサイトにはアフィリエイト広告（Amazonアソシエイト、A8.net、もしもアフィリエイト等）が含まれる場合があります。広告には「広告」「PR」と表示しています。
             </p>
             <p>
-              Aniclubcal のイベント情報は X の告知ポストをもとに掲載しています。内容は変わることがあるため、各イベントページの「出典」と主催者の告知をご確認ください。運営：
-              <a className="underline decoration-white/30 underline-offset-4" href="https://x.com/shgnzr">
-                sohganizer（@shgnzr）
-              </a>
+              Aniclubcal のイベント情報は X の告知ポストをもとに掲載しています。内容は変わることがあるため、各イベントページの「出典」と主催者の告知をご確認ください。
             </p>
             <p className="flex flex-wrap gap-x-4 gap-y-2">
               <a className="underline decoration-white/30 underline-offset-4" href={withBase("/calendar.ics")}>

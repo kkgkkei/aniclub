@@ -5,22 +5,13 @@ import { Avatar } from "@/components/avatar";
 import { useRsvp } from "@/components/rsvp-provider";
 import { loginHref } from "@/lib/login-href";
 
-/** Header right side: login button / avatar + logout. Falls back to the plain @shgnzr link when login is not configured. */
+/** Header right side: login button / avatar + logout. Renders nothing when login is not configured. */
 export function HeaderAuth() {
   const { auth, logout } = useRsvp();
   const [open, setOpen] = useState(false);
-  const owner = (
-    <a
-      href="https://x.com/shgnzr"
-      className={"h-11 items-center rounded-full border border-white/15 px-3 text-sm " + (auth.enabled ? "hidden sm:inline-flex" : "inline-flex")}
-    >
-      @shgnzr
-    </a>
-  );
-  if (!auth.enabled) return owner;
+  if (!auth.enabled) return null;
   return (
     <div className="relative flex items-center gap-2">
-      {owner}
       {auth.user ? (
         <>
           <button

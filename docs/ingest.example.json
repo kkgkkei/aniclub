@@ -1,0 +1,32 @@
+[
+  {
+    "id": "x-2133000000000000001",
+    "title": "サンプル用ではなく書式例：アニクラ Vol.1（実在しない）",
+    "date": "2027-01-24",
+    "start": "19:00",
+    "end": "23:00",
+    "venue": "秋葉原雷神2F",
+    "area": "秋葉原",
+    "region": "関東",
+    "price": "¥2,000/1D",
+    "djs": [
+      "DJ A",
+      "DJ B"
+    ],
+    "tags": [
+      "アニソン"
+    ],
+    "sourceUrl": "https://x.com/example_user/status/2133000000000000001",
+    "flyerUrl": "https://pbs.twimg.com/media/XXXXXXXXXXXXXXX.jpg",
+    "post": {
+      "text": "（投稿の全文。長文ポストは note_tweet.text を使う）",
+      "authorName": "主催者名",
+      "authorHandle": "example_user",
+      "authorAvatar": "https://pbs.twimg.com/profile_images/0000000000/xxxx_bigger.jpg",
+      "createdAt": "2026-12-15T09:00:00.000Z",
+      "images": [
+        "https://pbs.twimg.com/media/XXXXXXXXXXXXXXX.jpg"
+      ]
+    }
+  }
+]

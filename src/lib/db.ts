@@ -7,11 +7,14 @@ import { and, asc, count, eq } from "drizzle-orm";
 import { isPreviewBuild } from "./paths";
 import { previewEvent, previewEvents, previewItems, previewSettings } from "./preview-data";
 import { realEvents, SEED_VERSION, FLYER_VERSION } from "./real-events";
+import postBackfill from "./post-backfill.json";
+import { canonicalSource, titleKey, type IngestEvent } from "./ingest";
 import type {
   AffiliateDraft,
   AffiliateItem,
   Attendee,
   Face,
+  PostContent,
   Counts,
   EventDraft,
   EventRecord,
@@ -246,8 +249,29 @@ function mapEvent(row: any, counts: Counts): EventRecord {
     ticketUrl: row.ticketUrl ?? "",
     flyerUrl: row.flyerUrl ?? "",
     sourceUrl: row.sourceUrl ?? "",
+    region: row.region ?? "",
+    post: mapPost(row),
     goingCount: counts.going,
     interestedCount: counts.interested,
+  };
+}
+
+function mapPost(row: any): PostContent | null {
+  if (!row.postText) return null;
+  let images: string[] = [];
+  try {
+    const parsed = JSON.parse(row.postImages || "[]");
+    if (Array.isArray(parsed)) images = parsed.filter((u) => typeof u === "string");
+  } catch {
+    images = [];
+  }
+  return {
+    text: row.postText,
+    authorName: row.postAuthorName ?? "",
+    authorHandle: row.postAuthorHandle ?? "",
+    authorAvatar: row.postAuthorAvatar ?? "",
+    createdAt: row.postCreatedAt ?? "",
+    images,
   };
 }
 
@@ -311,6 +335,7 @@ async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
     .where(eq(ctx.s.settings.key, "seed_version"));
   if (seeded[0]?.value === SEED_VERSION) {
     await applyFlyers(ctx);
+    await applyPosts(ctx);
     return "skipped";
   }
   const now = new Date().toISOString();
@@ -340,6 +365,7 @@ async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
   }
   await upsertSetting(ctx, "seed_version", SEED_VERSION);
   await applyFlyers(ctx);
+  await applyPosts(ctx);
   return "inserted";
 }
 
@@ -358,6 +384,28 @@ async function applyFlyers(ctx: Ctx) {
       .where(and(eq(ctx.s.events.id, event.id), eq(ctx.s.events.flyerUrl, "")));
   }
   await upsertSetting(ctx, "flyer_version", FLYER_VERSION);
+}
+
+/** Bump when src/lib/post-backfill.json gains posts. Fills only rows that have no post text yet. */
+const POSTS_VERSION = "2026-12-15-posts1";
+
+async function applyPosts(ctx: Ctx) {
+  const done = await ctx.db.select().from(ctx.s.settings).where(eq(ctx.s.settings.key, "posts_version"));
+  if (done[0]?.value === POSTS_VERSION) return;
+  for (const [id, post] of Object.entries(postBackfill as Record<string, any>)) {
+    await ctx.db
+      .update(ctx.s.events)
+      .set({
+        postText: post.text,
+        postAuthorName: post.authorName,
+        postAuthorHandle: post.authorHandle,
+        postAuthorAvatar: post.authorAvatar,
+        postCreatedAt: post.createdAt,
+        postImages: JSON.stringify(post.images ?? []),
+      })
+      .where(and(eq(ctx.s.events.id, id), eq(ctx.s.events.postText, "")));
+  }
+  await upsertSetting(ctx, "posts_version", POSTS_VERSION);
 }
 
 const emptySettings = (): Settings => ({
@@ -632,4 +680,116 @@ export async function consumeRate(bucket: string, limit: number, windowMs: numbe
     .set({ hits: Number(current.hits) + 1 })
     .where(eq(ctx.s.rateLimits.bucket, bucket));
   return true;
+}
+
+export type IngestReport = {
+  inserted: { id: string; title: string; date: string }[];
+  updated: { id: string; title: string; date: string; fields: string[] }[];
+  unchanged: { id: string; title: string; date: string }[];
+  past: number;
+};
+
+/**
+ * Upserts events straight into the database (no redeploy needed). Matches an existing row by
+ * id, then by source post URL, then by title + date. Existing values are only replaced by
+ * non-empty ones from the file, so a sparse update never blanks a field. A flyer is only set
+ * when the row has none (flyers uploaded or edited earlier are kept).
+ */
+export async function ingestEvents(events: IngestEvent[], options: { dryRun?: boolean; today: string }): Promise<IngestReport> {
+  const ctx = await getCtx();
+  const rows: any[] = await ctx.db.select().from(ctx.s.events);
+  const byId = new Map<string, any>();
+  const bySource = new Map<string, any>();
+  const byTitle = new Map<string, any>();
+  const index = (row: any) => {
+    byId.set(row.id, row);
+    if (row.sourceUrl) bySource.set(canonicalSource(row.sourceUrl), row);
+    byTitle.set(titleKey(row.title, row.eventDate), row);
+  };
+  rows.forEach(index);
+  const report: IngestReport = { inserted: [], updated: [], unchanged: [], past: 0 };
+  const now = new Date().toISOString();
+  for (const event of events) {
+    if (event.date < options.today) report.past += 1;
+    const found =
+      (event.id ? byId.get(event.id) : undefined) ??
+      (event.sourceUrl ? bySource.get(canonicalSource(event.sourceUrl)) : undefined) ??
+      byTitle.get(titleKey(event.title, event.date));
+    const post = event.post;
+    const wanted: Record<string, unknown> = {
+      title: event.title,
+      eventDate: event.date,
+      openTime: event.openTime,
+      closeTime: event.closeTime,
+      venue: event.venue,
+      area: event.area,
+      region: event.region,
+      price: event.price,
+      description: event.description,
+      djs: event.djs.length ? JSON.stringify(event.djs) : "",
+      tags: event.tags.length ? JSON.stringify(event.tags) : "",
+      ticketUrl: event.ticketUrl,
+      sourceUrl: event.sourceUrl,
+      flyerUrl: event.flyerUrl,
+      postText: post?.text ?? "",
+      postAuthorName: post?.authorName ?? "",
+      postAuthorHandle: post?.authorHandle ?? "",
+      postAuthorAvatar: post?.authorAvatar ?? "",
+      postCreatedAt: post?.createdAt ?? "",
+      postImages: post?.images.length ? JSON.stringify(post.images) : "",
+    };
+    const summary = { id: found?.id ?? event.id, title: event.title, date: event.date };
+    if (!found) {
+      const id = event.id || "ing-" + createHash("sha1").update(titleKey(event.title, event.date)).digest("hex").slice(0, 16);
+      summary.id = id;
+      report.inserted.push(summary);
+      if (options.dryRun) continue;
+      const values = {
+        id,
+        title: event.title,
+        description: event.description,
+        eventDate: event.date,
+        openTime: event.openTime,
+        closeTime: event.closeTime,
+        venue: event.venue,
+        area: event.area,
+        region: event.region,
+        price: event.price,
+        djs: JSON.stringify(event.djs),
+        tags: JSON.stringify(event.tags),
+        ticketUrl: event.ticketUrl,
+        flyerUrl: event.flyerUrl,
+        sourceUrl: event.sourceUrl,
+        postText: wanted.postText as string,
+        postAuthorName: wanted.postAuthorName as string,
+        postAuthorHandle: wanted.postAuthorHandle as string,
+        postAuthorAvatar: wanted.postAuthorAvatar as string,
+        postCreatedAt: wanted.postCreatedAt as string,
+        postImages: (wanted.postImages as string) || "[]",
+        isSample: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await ctx.db.insert(ctx.s.events).values(values);
+      index({ ...values });
+      continue;
+    }
+    const patch: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(wanted)) {
+      if (value === "" || value === undefined) continue;
+      if (key === "flyerUrl" && found.flyerUrl) continue;
+      if (key === "sourceUrl" && found.sourceUrl && canonicalSource(found.sourceUrl) === canonicalSource(String(value))) continue;
+      if (found[key] !== value) patch[key] = value;
+    }
+    const fields = Object.keys(patch);
+    if (!fields.length) {
+      report.unchanged.push(summary);
+      continue;
+    }
+    report.updated.push({ ...summary, fields });
+    if (options.dryRun) continue;
+    await ctx.db.update(ctx.s.events).set({ ...patch, updatedAt: now }).where(eq(ctx.s.events.id, found.id));
+    index({ ...found, ...patch });
+  }
+  return report;
 }

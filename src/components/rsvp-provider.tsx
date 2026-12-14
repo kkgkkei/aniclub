@@ -177,7 +177,7 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       setMine(stored.mine);
       setCounts(stored.counts);
       setAttendees(stored.attendees);
-      setToast(status === "going" ? "「行く」で参加表明しました" : "「気になる」にしました");
+      setToast(status === "going" ? "JOIN しました" : "CHECK しました");
       setSheet(null);
       setPendingId(null);
       return;
@@ -211,7 +211,7 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       }));
       if (data.counts) setCounts((current) => ({ ...current, [eventId]: data.counts }));
       if (data.attendees) setAttendees((current) => ({ ...current, [eventId]: data.attendees }));
-      setToast(status === "going" ? "「行く」で参加表明しました" : "「気になる」にしました");
+      setToast(status === "going" ? "JOIN しました" : "CHECK しました");
       setSheet(null);
     } catch (error) {
       const message = error instanceof Error ? error.message : "送信できませんでした。";
@@ -322,7 +322,7 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
             }}
           >
             <p className="font-display text-2xl">
-              {sheet.status === "going" ? "行く" : "気になる"}
+              {sheet.status === "going" ? "JOIN" : "CHECK"}
             </p>
             <p className="mt-1 text-sm text-[#d5d0e0]">ニックネームだけ。ログインは不要です。</p>
             {auth.enabled ? (

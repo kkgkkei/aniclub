@@ -34,11 +34,11 @@ export function RsvpButtons({
               : "border-white/15 bg-white/[0.04] text-[#f7f4ef]"
           )}
           aria-pressed={status === "going"}
-          aria-label={"行く " + counts.going + "件"}
+          aria-label={"JOIN " + counts.going}
           disabled={pending}
           onClick={() => press("going")}
         >
-          <span>{status === "going" ? "行く✓" : "行く"}</span>
+          <span>{status === "going" ? "JOIN✓" : "JOIN"}</span>
           <span className="font-num opacity-80">{counts.going}</span>
         </button>
         <button
@@ -49,11 +49,11 @@ export function RsvpButtons({
               : "border-[#6ff6ea]/50 bg-transparent text-[#e7fffc]"
           )}
           aria-pressed={status === "interested"}
-          aria-label={"気になる " + counts.interested + "件"}
+          aria-label={"CHECK " + counts.interested}
           disabled={pending}
           onClick={() => press("interested")}
         >
-          <span>{status === "interested" ? "★気になる" : "気になる"}</span>
+          <span>{status === "interested" ? "★CHECK" : "CHECK"}</span>
           <span className="font-num opacity-80">{counts.interested}</span>
         </button>
       </div>
@@ -70,7 +70,7 @@ export function RsvpButtons({
           disabled={pending}
           onClick={() => press("going")}
         >
-          {status === "going" ? "行く ✓" : "行く"}
+          {status === "going" ? "JOIN ✓" : "JOIN"}
         </button>
         <button
           type="button"
@@ -79,11 +79,11 @@ export function RsvpButtons({
           disabled={pending}
           onClick={() => press("interested")}
         >
-          {status === "interested" ? "気になる ★" : "気になる"}
+          {status === "interested" ? "CHECK ★" : "CHECK"}
         </button>
       </div>
       <p className="mt-2 text-center text-sm text-[#d5d0e0]">
-        行く {counts.going} · 気になる {counts.interested}
+        JOIN {counts.going} · CHECK {counts.interested}
       </p>
       {status ? (
         <div className="mt-1 flex justify-center gap-3 text-sm">

@@ -17,8 +17,21 @@ export type EventRecord = {
   sourceUrl: string;
   goingCount: number;
   interestedCount: number;
+  /** Explicit region; empty means derive it from venue/area. */
+  region?: string;
+  /** Content of the source X post, when known. */
+  post?: PostContent | null;
   /** A few participants for the avatar stack on list cards. */
   faces?: Face[];
+};
+
+export type PostContent = {
+  text: string;
+  authorName: string;
+  authorHandle: string;
+  authorAvatar: string;
+  createdAt: string;
+  images: string[];
 };
 
 export type Face = {

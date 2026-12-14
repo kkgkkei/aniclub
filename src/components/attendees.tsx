@@ -6,8 +6,8 @@ import { xProfileUrl } from "@/lib/format";
 import type { Attendee, RsvpStatus } from "@/lib/types";
 
 const GROUPS: { status: RsvpStatus; label: string; tone: string }[] = [
-  { status: "going", label: "行く", tone: "bg-[#ff4d88] text-[#1a0a12]" },
-  { status: "interested", label: "気になる", tone: "bg-[#6ff6ea] text-[#06221f]" },
+  { status: "going", label: "JOIN", tone: "bg-[#ff4d88] text-[#1a0a12]" },
+  { status: "interested", label: "CHECK", tone: "bg-[#6ff6ea] text-[#06221f]" },
 ];
 const VISIBLE = 14;
 

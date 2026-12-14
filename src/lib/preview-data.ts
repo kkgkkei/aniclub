@@ -1,5 +1,6 @@
+import postBackfill from "./post-backfill.json";
 import { realEvents } from "./real-events";
-import type { AffiliateItem, EventRecord, Settings } from "./types";
+import type { AffiliateItem, EventRecord, PostContent, Settings } from "./types";
 
 export function previewEvents(): EventRecord[] {
   return realEvents.map((event) => ({
@@ -17,6 +18,8 @@ export function previewEvents(): EventRecord[] {
     ticketUrl: event.ticketUrl,
     flyerUrl: event.flyerUrl ?? "",
     sourceUrl: event.sourceUrl,
+    region: "",
+    post: (postBackfill as Record<string, PostContent>)[event.id] ?? null,
     goingCount: 0,
     interestedCount: 0,
   }));

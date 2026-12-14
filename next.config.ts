@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   // RSVPs must be read on every request. Leave Cache Components off so
   // attendee counts are never frozen into a prerendered shell.
   allowedDevOrigins: ["127.0.0.1"],
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "pbs.twimg.com" },
+      { protocol: "https", hostname: "unavatar.io" },
+    ],
+  },
   serverExternalPackages: ["postgres", "@libsql/client"],
   ...(staticPreview
     ? {

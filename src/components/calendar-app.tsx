@@ -13,9 +13,10 @@ import {
   todayJst,
   weekdayIndex,
 } from "@/lib/format";
-import { REGIONS, isRegion, regionOf } from "@/lib/regions";
+import { REGIONS, eventRegion, isRegion } from "@/lib/regions";
 import type { EventRecord } from "@/lib/types";
 
+const DEFAULT_REGION = "関東";
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
 
 function norm(value: string) {
@@ -29,32 +30,43 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   const month = parseMonth(params.get("month") ?? undefined, today);
   const selectedDay = params.get("day") ?? "";
   const regionParam = params.get("region") ?? "";
-  const region = isRegion(regionParam) ? regionParam : "";
+  // First visit shows 関東. "all" (すべて) is kept in the URL so it survives reloads.
+  const region = regionParam === "all" ? "" : isRegion(regionParam) ? regionParam : DEFAULT_REGION;
+  const showPast = params.get("past") === "1";
   const area = params.get("area") ?? "";
   const tag = params.get("tag") ?? "";
   const dj = params.get("dj") ?? "";
   const key = monthKey(month.year, month.month);
+  // Past events are hidden from the default list; browsing a past month or the toggle shows them.
+  const includePast = showPast || key < today.slice(0, 7);
+  const upcoming = useMemo(
+    () => {
+      const now = todayJst();
+      return includePast ? events : events.filter((event) => event.date >= now);
+    },
+    [events, includePast],
+  );
 
   const regionCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const event of events) {
-      const r = regionOf(event.venue, event.area);
+    for (const event of upcoming) {
+      const r = eventRegion(event);
       if (r) counts.set(r, (counts.get(r) ?? 0) + 1);
     }
     return counts;
-  }, [events]);
+  }, [upcoming]);
   // Finer areas are a secondary filter, shown once a region is picked.
   const areas = useMemo(() => {
     if (!region) return [] as string[];
     const found = new Set(
-      events
-        .filter((event) => regionOf(event.venue, event.area) === region)
+      upcoming
+        .filter((event) => eventRegion(event) === region)
         .map((event) => event.area)
         .filter(Boolean),
     );
     const preferred = ["渋谷", "秋葉原", "新宿", "六本木", "川崎", "沼袋", "代官山", "青山", "御徒町"];
     return [...preferred.filter((item) => found.has(item)), ...[...found].filter((item) => !preferred.includes(item))];
-  }, [events, region]);
+  }, [upcoming, region]);
   const tags = useMemo(() => {
     const found = new Set(events.flatMap((event) => event.tags));
     const preferred = ["アニソン", "ボカロ", "VTuber", "ゲーム音楽"];
@@ -63,14 +75,14 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
 
   const filtered = useMemo(() => {
     const query = norm(dj);
-    return events.filter((event) => {
-      if (region && regionOf(event.venue, event.area) !== region) return false;
+    return upcoming.filter((event) => {
+      if (region && eventRegion(event) !== region) return false;
       if (area && event.area !== area) return false;
       if (tag && !event.tags.includes(tag)) return false;
       if (query && !event.djs.some((name) => norm(name).includes(query))) return false;
       return true;
     });
-  }, [area, dj, events, region, tag]);
+  }, [area, dj, upcoming, region, tag]);
 
   const inMonth = filtered.filter((event) => event.date.startsWith(key));
   const visible = selectedDay.startsWith(key)
@@ -79,7 +91,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   const counts = new Map<string, number>();
   for (const event of inMonth) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
   const cells = monthMatrix(month.year, month.month);
-  const filtersOn = Boolean(area || tag || dj || region);
+  const filtersOn = Boolean(area || tag || dj || region || showPast);
 
   function push(next: Record<string, string | null>) {
     const query = new URLSearchParams(params.toString());
@@ -98,13 +110,13 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4">
-      <div className="sticky top-[60px] z-30 -mx-4 border-b border-white/10 bg-[#0c0b10]/85 px-4 py-2 backdrop-blur-xl">
+      <div className="sticky top-[60px] z-30 -mx-4 border-b border-white/10 bg-[#0c0b10]/85 px-4 py-1.5 backdrop-blur-xl">
         <div className="chip-row" role="group" aria-label="地方で絞る">
           <button
             type="button"
             className={cn("chip", !region && "on-area")}
             aria-pressed={!region}
-            onClick={() => push({ region: null, area: null })}
+            onClick={() => push({ region: "all", area: null })}
           >
             すべて
           </button>
@@ -114,7 +126,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
               type="button"
               className={cn("chip", region === item && "on-area")}
               aria-pressed={region === item}
-              onClick={() => push({ region: region === item ? null : item, area: null })}
+              onClick={() => push({ region: region === item ? "all" : item, area: null })}
             >
               {item}
               <span className="font-num ml-1 text-xs opacity-70">{regionCounts.get(item) ?? 0}</span>
@@ -143,49 +155,59 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
             ))}
           </div>
         ) : null}
+      </div>
+
+      <section className="pt-1.5" aria-label="月間カレンダー">
         <div className="chip-row mt-2">
           <input
-            className="h-12 w-36 shrink-0 rounded-[14px] border border-white/15 bg-[#211e2b] px-3 text-base text-[#f7f4ef]"
+            className="h-10 w-32 shrink-0 rounded-[14px] border border-white/15 bg-[#211e2b] px-3 text-base text-[#f7f4ef]"
             value={dj}
             placeholder="DJ名"
             aria-label="DJ名で絞る"
             onChange={(event) => push({ dj: event.target.value || null })}
           />
-          <button type="button" className={cn("chip", !tag && "on-tag")} onClick={() => push({ tag: null })}>
+          <button type="button" className={cn("chip !min-h-10 text-sm", !tag && "on-tag")} onClick={() => push({ tag: null })}>
             すべてのタグ
           </button>
           {tags.map((item) => (
             <button
               key={item}
               type="button"
-              className={cn("chip", tag === item && "on-tag")}
+              className={cn("chip !min-h-10 text-sm", tag === item && "on-tag")}
               aria-pressed={tag === item}
               onClick={() => push({ tag: tag === item ? null : item })}
             >
               {item}
             </button>
           ))}
+          <button
+            type="button"
+            className={cn("chip !min-h-10 text-sm", showPast && "on-tag")}
+            aria-pressed={showPast}
+            onClick={() => push({ past: showPast ? null : "1" })}
+          >
+            過去も表示
+          </button>
         </div>
-      </div>
 
-      <section className="pt-4" aria-label="月間カレンダー">
-        <div className="mb-2 flex items-center justify-between">
-          <button type="button" className="btn btn-line min-w-12 px-0" onClick={() => shiftMonth(-1)} aria-label="前の月">
+
+        <div className="mb-1 mt-2 flex items-center justify-between">
+          <button type="button" className="btn btn-line !h-9 !min-h-9 min-w-11 !rounded-xl px-0 text-lg" onClick={() => shiftMonth(-1)} aria-label="前の月">
             ‹
           </button>
-          <h1 className="font-display text-3xl">{formatMonthTitle(month.year, month.month)}</h1>
-          <button type="button" className="btn btn-line min-w-12 px-0" onClick={() => shiftMonth(1)} aria-label="次の月">
+          <h1 className="font-display text-xl">{formatMonthTitle(month.year, month.month)}</h1>
+          <button type="button" className="btn btn-line !h-9 !min-h-9 min-w-11 !rounded-xl px-0 text-lg" onClick={() => shiftMonth(1)} aria-label="次の月">
             ›
           </button>
         </div>
         <div className="grid grid-cols-7 text-center text-xs text-[#d5d0e0]">
           {WEEK.map((label, index) => (
-            <div key={label} className={cn("py-1", index === 0 && "text-[#ffb7cb]", index === 6 && "text-[#b8fff8]")}>
+            <div key={label} className={cn("py-0.5 text-[11px]", index === 0 && "text-[#ffb7cb]", index === 6 && "text-[#b8fff8]")}>
               {label}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-y-1">
+        <div className="grid grid-cols-7">
           {cells.map((iso, index) => {
             if (!iso) return <div key={`empty-${index}`} />;
             const day = Number(iso.slice(8));
@@ -200,7 +222,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
                 aria-label={`${iso} ${count}件`}
                 onClick={() => push({ month: key, day: selected ? null : iso })}
                 className={cn(
-                  "relative mx-auto flex h-11 w-11 items-center justify-center rounded-2xl font-num text-[15px]",
+                  "relative mx-auto flex h-9 w-10 items-center justify-center rounded-xl font-num text-sm",
                   selected && "bg-[#ff4d88] font-bold text-[#1a0a12]",
                   !selected && iso === today && "ring-1 ring-[#6ff6ea] text-[#d9fffb]",
                   !selected && iso !== today && dow === 0 && "text-[#ffb7cb]",
@@ -210,7 +232,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
               >
                 {day}
                 {count > 0 ? (
-                  <span className={cn("absolute bottom-1 h-1 w-1 rounded-full", selected ? "bg-[#1a0a12]" : "bg-[#ff4d88]")} />
+                  <span className={cn("absolute bottom-[3px] h-1 w-1 rounded-full", selected ? "bg-[#1a0a12]" : "bg-[#ff4d88]")} />
                 ) : null}
               </button>
             );
@@ -218,7 +240,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
         </div>
       </section>
 
-      <section className="mt-6" aria-label="イベント">
+      <section className="mt-4" aria-label="イベント">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="font-display text-2xl">
             {selectedDay.startsWith(key) ? "この日のフライヤー" : "フライヤー"}
@@ -237,7 +259,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
               <button
                 type="button"
                 className="btn btn-line mt-5"
-                onClick={() => push({ region: null, area: null, tag: null, dj: null, day: null })}
+                onClick={() => push({ region: "all", area: null, tag: null, dj: null, day: null, past: null })}
               >
                 条件をクリア
               </button>

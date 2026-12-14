@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { FlyerFull } from "@/components/flyer";
-import { regionOf } from "@/lib/regions";
+import { eventRegion } from "@/lib/regions";
 import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
 import { AttendeeGroups } from "@/components/attendees";
+import { PostCard } from "@/components/post-card";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
 import { formatTimeRange, googleCalendarUrl, shareText, todayJst } from "@/lib/format";
@@ -65,9 +66,9 @@ export function EventView({
           <div className="flex justify-between gap-4">
             <dt className="text-[#d5d0e0]">会場</dt>
             <dd className="text-right">
-              {regionOf(event.venue, event.area) ? (
+              {eventRegion(event) ? (
                 <span className="mr-2 rounded border border-[#ffe14a]/50 px-1.5 py-px text-xs font-bold text-[#ffe14a]">
-                  {regionOf(event.venue, event.area)}
+                  {eventRegion(event)}
                 </span>
               ) : null}
               {event.venue || "未掲載"}
@@ -133,17 +134,22 @@ export function EventView({
           </a>
         </div>
 
+        {event.post ? <PostCard post={event.post} sourceUrl={event.sourceUrl} /> : null}
         {event.sourceUrl ? (
-          <p className="mt-6 text-sm text-[#d5d0e0]">
-            <span className="font-num mr-2 rounded border border-white/15 px-1.5 py-0.5 text-xs tracking-wider">出典</span>
-            <a
-              className="break-all text-[#b8fff8] underline decoration-white/25 underline-offset-4"
-              href={event.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {event.sourceUrl.replace(/^https:\/\//, "")}
-            </a>
+          <p className="mt-4 text-sm text-[#d5d0e0]">
+            {event.post ? null : (
+              <>
+                <span className="font-num mr-2 rounded border border-white/15 px-1.5 py-0.5 text-xs tracking-wider">出典</span>
+                <a
+                  className="break-all text-[#b8fff8] underline decoration-white/25 underline-offset-4"
+                  href={event.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {event.sourceUrl.replace(/^https:\/\//, "")}
+                </a>
+              </>
+            )}
             <span className="mt-1 block text-xs">掲載内容は告知ポストをもとにしています。最新情報は出典・主催者の告知をご確認ください。</span>
           </p>
         ) : null}

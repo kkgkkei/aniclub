@@ -16,6 +16,13 @@ export const events = sqliteTable("events", {
   flyerUrl: text("flyer_url").notNull().default(""),
   isSample: integer("is_sample").notNull().default(0),
   sourceUrl: text("source_url").notNull().default(""),
+  postText: text("post_text").notNull().default(""),
+  postAuthorName: text("post_author_name").notNull().default(""),
+  postAuthorHandle: text("post_author_handle").notNull().default(""),
+  postAuthorAvatar: text("post_author_avatar").notNull().default(""),
+  postCreatedAt: text("post_created_at").notNull().default(""),
+  postImages: text("post_images").notNull().default("[]"),
+  region: text("region").notNull().default(""),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

@@ -36,6 +36,12 @@ export function regionOf(venue: string, area: string): Region | "" {
   return "その他";
 }
 
+/** Explicit region wins; otherwise derived from the stated venue/city. */
+export function eventRegion(event: { region?: string; venue: string; area: string }): Region | "" {
+  if (event.region && isRegion(event.region)) return event.region;
+  return regionOf(event.venue, event.area);
+}
+
 export function isRegion(value: string): value is Region {
   return (REGIONS as readonly string[]).includes(value);
 }

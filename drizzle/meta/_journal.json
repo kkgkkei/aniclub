@@ -29,6 +29,13 @@
       "when": 1765764000000,
       "tag": "0003_rsvp_avatar",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1765850400000,
+      "tag": "0004_post_content",
+      "breakpoints": true
     }
   ]
 }
