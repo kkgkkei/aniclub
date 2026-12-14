@@ -32,14 +32,15 @@ npm run db:seed
 
 ## デプロイ手順
 
-コードはいじらず、この順で進めてください。
+コードはいじらず、GitHub のリポジトリを Vercel に取り込みます。
 
 1. [Neon](https://neon.tech) か [Supabase](https://supabase.com) で無料の Postgres を作る。
 2. 接続文字列をコピーする。Neon は **pooled** の `postgresql://...` でよい。
-3. このリポジトリを GitHub に置いた状態で、[Vercel](https://vercel.com) に GitHub アカウントでログインする。
-4. **Add New → Project** からこのリポジトリを Import する。Framework は Next.js のまま。
-5. Environment Variables に下の変数を貼る。
-6. **Deploy** を押す。
+3. このコードを GitHub の [kkgkkei/aniclub](https://github.com/kkgkkei/aniclub) に置く。
+4. [Vercel](https://vercel.com) に GitHub アカウントでログインする。
+5. **Add New → Project** で、GitHub リポジトリ **kkgkkei/aniclub** を Import する。Framework は Next.js のまま。
+6. Environment Variables に下の変数を貼る。
+7. **Deploy** を押す。
 
 ビルドは `vercel.json` の `npm run build` です。その中で Drizzle の SQL（`drizzle/0000_init.sql`）を適用し、サンプルを投入してから Next.js をビルドします。追加のコマンドは不要です。
 
