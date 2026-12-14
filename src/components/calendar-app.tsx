@@ -108,7 +108,7 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
           >
             すべて
           </button>
-          {REGIONS.map((item) => (
+          {REGIONS.filter((item) => item !== "その他" || (regionCounts.get(item) ?? 0) > 0).map((item) => (
             <button
               key={item}
               type="button"
