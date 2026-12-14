@@ -11,7 +11,7 @@ export default async function HomePage() {
   return (
     <main id="main" className="pb-8">
       <Suspense fallback={<p className="px-4 py-8 text-sm text-[#d5d0e0]">読み込んでいます…</p>}>
-        <CalendarApp events={events} />
+        <CalendarApp events={events} amazonTag={settings.amazonTag} />
       </Suspense>
       <PromoBanner settings={settings} />
       <HtmlAds settings={settings} />

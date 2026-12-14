@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { EventCard } from "@/components/event-card";
+import { RelatedGoods } from "@/components/related-goods";
 import {
   addMonths,
   cn,
@@ -23,7 +24,7 @@ function norm(value: string) {
   return value.toLocaleLowerCase("ja").replace(/[\s・]/g, "");
 }
 
-export function CalendarApp({ events }: { events: EventRecord[] }) {
+export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[]; amazonTag?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const today = todayJst();
@@ -268,10 +269,15 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {visible.map((event, index) => (
-              <div key={event.id} style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}>
+              <Fragment key={event.id}>
+                {/* Sponsored strip after the first two rows on mobile (4 cards). */}
+                {index === 4 && visible.length > 4 ? <RelatedGoods amazonTag={amazonTag} /> : null}
+              <div style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}>
                 <EventCard event={event} eager={index < 2} />
               </div>
+              </Fragment>
             ))}
+            {visible.length > 0 && visible.length <= 4 ? <RelatedGoods amazonTag={amazonTag} /> : null}
           </div>
         )}
       </section>
