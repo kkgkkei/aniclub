@@ -19,24 +19,24 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  applicationName: "Aniclubcal",
+  applicationName: "animeclubch_",
   title: {
-    default: "Aniclubcal",
-    template: "%s｜Aniclubcal",
+    default: "animeclubch_",
+    template: "%s｜animeclubch_",
   },
   description:
-    "アニソン・ボカロ・VTuber系クラブイベントのカレンダー Aniclubcal。X の告知をもとに、実在のイベントだけを日付順に掲載しています。",
+    "アニソン・ボカロ・VTuber系クラブイベントのカレンダー animeclubch_。X の告知をもとに、実在のイベントだけを日付順に掲載しています。",
   openGraph: {
-    title: "Aniclubcal",
-    siteName: "Aniclubcal",
+    title: "animeclubch_",
+    siteName: "animeclubch_",
     description: "アニソン・ボカロ・VTuber系クラブイベントのカレンダー。X の告知をもとに掲載。",
     locale: "ja_JP",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Aniclubcal" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "animeclubch_" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aniclubcal",
+    title: "animeclubch_",
     description: "アニソン・ボカロ・VTuber系クラブイベントのカレンダー。",
     images: ["/og.png"],
   },
@@ -69,9 +69,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <RsvpProvider>
           <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0c0b10]/80 backdrop-blur-xl">
             <div className="mx-auto flex h-[60px] max-w-5xl items-center justify-between px-4">
-              <Link href="/" className="flex items-baseline gap-2" aria-label="Aniclubcal トップへ">
+              <Link href="/" className="flex items-baseline gap-2" aria-label="animeclubch_ トップへ">
                 <span className="font-display text-[1.45rem] font-bold leading-none tracking-tight">
-                  aniclub<span className="text-[#6ff6ea]">cal</span>
+                  animeclub<span className="text-[#6ff6ea]">ch</span>
                   <span className="caret ml-0.5 text-[#ff4d88]" aria-hidden>
                     _
                   </span>
@@ -97,7 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               広告表記：このサイトにはアフィリエイト広告（Amazonアソシエイト、A8.net、もしもアフィリエイト等）が含まれる場合があります。広告には「広告」「PR」と表示しています。
             </p>
             <p>
-              Aniclubcal のイベント情報は X の告知ポストをもとに掲載しています。内容は変わることがあるため、各イベントページの「出典」と主催者の告知をご確認ください。
+              animeclubch_ のイベント情報は X の告知ポストをもとに掲載しています。内容は変わることがあるため、各イベントページの「出典」と主催者の告知をご確認ください。
             </p>
             <p className="flex flex-wrap gap-x-4 gap-y-2">
               <Link className="underline decoration-white/30 underline-offset-4" href="/submit">

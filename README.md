@@ -1,4 +1,4 @@
-# Aniclubcal
+# animeclubch_
 
 アニソン・ボカロ・VTuber系クラブイベント（アニクラ）のカレンダーです。
 

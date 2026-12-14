@@ -5,8 +5,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Aniclubcal",
-    short_name: "Aniclubcal",
+    name: "animeclubch_",
+    short_name: "animeclubch_",
     description: "アニソン・ボカロ・VTuber系クラブイベントのカレンダー",
     lang: "ja",
     start_url: withBase("/"),

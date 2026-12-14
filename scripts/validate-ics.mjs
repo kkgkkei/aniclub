@@ -55,6 +55,6 @@ if (!html.includes("calendar.google.com/calendar/render")) throw new Error("even
 if (!html.includes("ctz=Asia")) throw new Error("Google Calendar link missing Tokyo timezone");
 if (!html.includes("広告")) throw new Error("event page missing 広告 label");
 if (!html.includes("出典")) throw new Error("event page missing 出典 link");
-if (!html.includes("Aniclubcal")) throw new Error("event page missing Aniclubcal title");
+if (!html.includes("animeclubch_")) throw new Error("event page missing animeclubch_ title");
 
 console.log(`ics ok (${events.length} events)`);

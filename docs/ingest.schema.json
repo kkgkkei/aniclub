@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Aniclubcal ingest file",
+  "title": "animeclubch_ ingest file",
   "description": "npm run ingest -- <file>. 配列、または {\"events\": [...]}。",
   "oneOf": [
     {

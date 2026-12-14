@@ -50,7 +50,7 @@ export function buildIcs(events: EventRecord[], siteUrl: string) {
     "PRODID:-//sohganizer//aniclubcal//JP",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Aniclubcal",
+    "X-WR-CALNAME:animeclubch_",
     "X-WR-TIMEZONE:Asia/Tokyo",
     "BEGIN:VTIMEZONE",
     "TZID:Asia/Tokyo",

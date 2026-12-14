@@ -56,7 +56,7 @@ export function Flyer({
             {date.slice(8)}
           </p>
           <p className="absolute right-3 top-16 origin-top-right rotate-90 text-[10px] tracking-[0.45em] text-white/50">
-            ANICLUBCAL
+            ANIMECLUBCH_
           </p>
         </div>
       )}
@@ -125,7 +125,7 @@ export function FlyerThumb({
             }}
           />
           <p className="font-num absolute left-3 top-3 text-4xl font-bold tracking-tight text-white/20">{date.slice(8)}</p>
-          <p className="font-num absolute bottom-2 right-2 text-[9px] tracking-[0.3em] text-white/50">ANICLUBCAL</p>
+          <p className="font-num absolute bottom-2 right-2 text-[9px] tracking-[0.3em] text-white/50">ANIMECLUBCH_</p>
           <p className="absolute inset-x-3 bottom-7 line-clamp-3 text-[13px] font-bold leading-snug text-white/90">{title}</p>
         </div>
       )}
