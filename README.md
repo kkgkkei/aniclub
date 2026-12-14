@@ -1,8 +1,13 @@
-# アニクラ暦
+# Aniclubcal
 
-東京のアニソン・ボカロ系クラブイベント向けカレンダーです。スマホで開き、フライヤーを見て、ログインなしで「行く」「気になる」を付けられます。
+アニソン・ボカロ・VTuber系クラブイベント（アニクラ）のカレンダーです。
 
-【サンプル】のイベントと商品は実在しません。
+スマホで開き、日付ごとにイベントを見て、ログインなしで「行く」「気になる」を付けられます。
+
+掲載しているイベントは、X の告知ポストに書かれていた内容だけをもとにした実在のイベントです。各イベントページの「出典」から元の告知を開けます。告知に書かれていない会場・時間・料金などは空欄（「未掲載」）のままにしています。
+
+- フォント: 見出し・数字は JetBrains Mono（`next/font/google`）と M PLUS 1 Code、本文は Zen Kaku Gothic New。
+- 24:00〜29:59 の時刻は「翌朝」を表します（例: `22:30-28:20` は翌 4:20 まで）。
 
 ## ローカル
 
@@ -17,7 +22,7 @@ npm install
 npm run dev
 ```
 
-`DATABASE_URL` が空なら `data/anikura.db`（SQLite）を使います。初回起動時にテーブル作成とサンプル投入を行います。
+`DATABASE_URL` が空なら `data/anikura.db`（SQLite）を使います。初回起動時にテーブル作成と実在イベントの投入を行います。
 
 - 公開ページ: http://localhost:3000
 - 管理画面: http://localhost:3000/admin
@@ -42,7 +47,7 @@ npm run db:seed
 6. Environment Variables に下の変数を貼る。
 7. **Deploy** を押す。
 
-ビルドは `vercel.json` の `npm run build` です。その中で Drizzle の SQL（`drizzle/0000_init.sql`）を適用し、サンプルを投入してから Next.js をビルドします。追加のコマンドは不要です。
+ビルドは `vercel.json` の `npm run build` です。その中で Drizzle の SQL（`drizzle/*.sql`）を適用し、実在イベントを投入（既存の行は上書きせず、管理画面での編集も消さない）してから Next.js をビルドします。追加のコマンドは不要です。
 
 SQLite ファイルは Vercel 上では残りません。`DATABASE_URL` がないとビルドが失敗します。
 
@@ -63,3 +68,10 @@ A8.net と もしもアフィリエイトのリンク HTML は、デプロイ後
 ## スタック
 
 Next.js、Drizzle ORM、ローカルは libSQL（SQLite ファイル）、本番は Postgres（`postgres` ドライバ、`prepare: false` なので Neon の pooled 接続で動きます）。Node.js 22。
+
+## イベントデータ
+
+- 元データは `src/lib/real-events.ts`（X の告知ポストから採録。`sourceUrl` に根拠ポスト）。
+- シードは `SEED_VERSION` ごとに1回だけ、まだ無い ID のイベントを追加します。`/admin` で追加・編集・削除したものは、ビルドで消えたり上書きされたりしません。
+- 新しいイベントを足すときは `real-events.ts` に追記し、`SEED_VERSION` を変えてください。
+- `drizzle/0001_real_events.sql` は `source_url` 列を追加し、旧サンプル（`sample-*`）のイベント・参加表明・広告枠を削除します。

@@ -38,6 +38,7 @@ export function parseEventDraft(input: unknown): EventDraft | FieldError {
   const price = cleanLine(String(body.price ?? ""), 80);
   const ticketUrl = cleanLine(String(body.ticketUrl ?? ""), 400);
   const flyerUrl = cleanLine(String(body.flyerUrl ?? ""), 400);
+  const sourceUrl = cleanLine(String(body.sourceUrl ?? ""), 400);
   const djs = Array.isArray(body.djs)
     ? body.djs.map((dj) => cleanLine(String(dj), 30)).filter(Boolean).slice(0, 8)
     : parseList(String(body.djs ?? ""), 8, 30);
@@ -49,12 +50,12 @@ export function parseEventDraft(input: unknown): EventDraft | FieldError {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
     return { error: "日付の形式が正しくありません。" };
   }
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(openTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(closeTime)) {
-    return { error: "開場・終了時刻は HH:MM で入力してください。" };
+  // Times may be blank (not announced). 24:00–29:59 means after midnight.
+  const timePattern = /^(([01]\d|2\d):[0-5]\d)?$/;
+  if (!timePattern.test(openTime) || !timePattern.test(closeTime)) {
+    return { error: "開場・終了時刻は HH:MM（24:00〜29:59も可）か、空欄にしてください。" };
   }
-  if (!venue) return { error: "会場名を入力してください。" };
-  if (!area) return { error: "エリアを入力してください。" };
-  if (!isSafeUrl(ticketUrl) || !isSafeUrl(flyerUrl)) {
+  if (!isSafeUrl(ticketUrl) || !isSafeUrl(flyerUrl) || !isSafeUrl(sourceUrl)) {
     return { error: "リンクは http(s) か、サイト内のパスだけ使えます。" };
   }
 
@@ -89,7 +90,7 @@ export function parseEventDraft(input: unknown): EventDraft | FieldError {
     tags,
     ticketUrl,
     flyerUrl,
-    isSample: Boolean(body.isSample),
+    sourceUrl,
     items,
   };
 }

@@ -18,7 +18,7 @@ type Draft = {
   tags: string;
   ticketUrl: string;
   flyerUrl: string;
-  isSample: boolean;
+  sourceUrl: string;
   items: AffiliateDraft[];
 };
 
@@ -36,7 +36,7 @@ const emptyDraft = (): Draft => ({
   tags: "アニソン",
   ticketUrl: "",
   flyerUrl: "",
-  isSample: false,
+  sourceUrl: "",
   items: [],
 });
 
@@ -134,7 +134,7 @@ export function AdminConsole({
       tags: event.tags.join("、"),
       ticketUrl: event.ticketUrl,
       flyerUrl: event.flyerUrl,
-      isSample: event.isSample,
+      sourceUrl: event.sourceUrl,
       items: (itemsByEvent.get(event.id) ?? []).map((item) => ({
         title: item.title,
         url: item.url,
@@ -294,20 +294,20 @@ export function AdminConsole({
             </label>
             <label>
               <span className="label">開始</span>
-              <input className="field" required type="time" value={draft.openTime} onChange={(event) => setDraft({ ...draft, openTime: event.target.value })} />
+              <input className="field" type="text" inputMode="numeric" placeholder="18:00" pattern="([01][0-9]|2[0-9]):[0-5][0-9]" title="HH:MM（24:00〜29:59も可・空欄可）" value={draft.openTime} onChange={(event) => setDraft({ ...draft, openTime: event.target.value })} />
             </label>
             <label>
               <span className="label">終了</span>
-              <input className="field" required type="time" value={draft.closeTime} onChange={(event) => setDraft({ ...draft, closeTime: event.target.value })} />
+              <input className="field" type="text" inputMode="numeric" placeholder="22:00" pattern="([01][0-9]|2[0-9]):[0-5][0-9]" title="HH:MM（24:00〜29:59も可・空欄可）" value={draft.closeTime} onChange={(event) => setDraft({ ...draft, closeTime: event.target.value })} />
             </label>
           </div>
           <label>
             <span className="label">会場</span>
-            <input className="field" required value={draft.venue} onChange={(event) => setDraft({ ...draft, venue: event.target.value })} />
+            <input className="field" value={draft.venue} onChange={(event) => setDraft({ ...draft, venue: event.target.value })} />
           </label>
           <label>
             <span className="label">エリア</span>
-            <input className="field" required list="areas" value={draft.area} onChange={(event) => setDraft({ ...draft, area: event.target.value })} />
+            <input className="field" list="areas" value={draft.area} onChange={(event) => setDraft({ ...draft, area: event.target.value })} />
             <datalist id="areas">
               {["渋谷", "新宿", "秋葉原", "下北沢", "中野", "池袋", "吉祥寺"].map((area) => (
                 <option key={area} value={area} />
@@ -334,9 +334,9 @@ export function AdminConsole({
             <span className="label">フライヤー画像URL</span>
             <input className="field" value={draft.flyerUrl} onChange={(event) => setDraft({ ...draft, flyerUrl: event.target.value })} />
           </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" checked={draft.isSample} onChange={(event) => setDraft({ ...draft, isSample: event.target.checked })} />
-            サンプル表記にする
+          <label>
+            <span className="label">出典URL（告知ポストなど）</span>
+            <input className="field" value={draft.sourceUrl} onChange={(event) => setDraft({ ...draft, sourceUrl: event.target.value })} />
           </label>
           <div className="space-y-3">
             <div className="flex items-center justify-between">

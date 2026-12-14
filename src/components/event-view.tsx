@@ -55,7 +55,6 @@ export function EventView({
         date={event.date}
         area={event.area}
         flyerUrl={event.flyerUrl}
-        isSample={event.isSample}
         ended={ended}
         eager
         titleClass="text-[2rem] sm:text-5xl"
@@ -65,11 +64,6 @@ export function EventView({
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-[#b8fff8]">
           ← カレンダーへ
         </Link>
-        {event.isSample ? (
-          <p className="mt-3 rounded-2xl border border-[#ffe14a]/40 bg-[#ffe14a]/10 px-3 py-2 text-sm text-[#ffe9a0]">
-            このイベントは動作確認用のサンプルで、実在しません。
-          </p>
-        ) : null}
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-[#d5d0e0]">時間（JST）</dt>
@@ -77,11 +71,11 @@ export function EventView({
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[#d5d0e0]">会場</dt>
-            <dd className="text-right">{event.venue}</dd>
+            <dd className="text-right">{event.venue || "未掲載"}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[#d5d0e0]">料金</dt>
-            <dd className="text-right">{event.price || "未定"}</dd>
+            <dd className="text-right">{event.price || "未掲載"}</dd>
           </div>
           {event.djs.length ? (
             <div>
@@ -137,6 +131,21 @@ export function EventView({
             .ics を購読
           </a>
         </div>
+
+        {event.sourceUrl ? (
+          <p className="mt-6 text-sm text-[#d5d0e0]">
+            <span className="font-num mr-2 rounded border border-white/15 px-1.5 py-0.5 text-xs tracking-wider">出典</span>
+            <a
+              className="break-all text-[#b8fff8] underline decoration-white/25 underline-offset-4"
+              href={event.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {event.sourceUrl.replace(/^https:\/\//, "")}
+            </a>
+            <span className="mt-1 block text-xs">掲載内容は告知ポストをもとにしています。最新情報は出典・主催者の告知をご確認ください。</span>
+          </p>
+        ) : null}
 
         <AffiliateCards items={items} amazonTag={settings.amazonTag} />
       </div>

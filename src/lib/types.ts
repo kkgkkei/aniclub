@@ -14,7 +14,7 @@ export type EventRecord = {
   tags: string[];
   ticketUrl: string;
   flyerUrl: string;
-  isSample: boolean;
+  sourceUrl: string;
   goingCount: number;
   interestedCount: number;
 };
@@ -58,8 +58,25 @@ export type EventDraft = {
   tags: string[];
   ticketUrl: string;
   flyerUrl: string;
-  isSample: boolean;
+  sourceUrl: string;
   items: AffiliateDraft[];
+};
+
+/** Real event rows written by the seed. Unknown fields stay empty strings. */
+export type EventSeed = {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  openTime: string;
+  closeTime: string;
+  venue: string;
+  area: string;
+  price: string;
+  djs: string[];
+  tags: string[];
+  ticketUrl: string;
+  sourceUrl: string;
 };
 
 export type Settings = {

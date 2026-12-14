@@ -15,6 +15,7 @@ export const events = pgTable("events", {
   ticketUrl: text("ticket_url").notNull().default(""),
   flyerUrl: text("flyer_url").notNull().default(""),
   isSample: integer("is_sample").notNull().default(0),
+  sourceUrl: text("source_url").notNull().default(""),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

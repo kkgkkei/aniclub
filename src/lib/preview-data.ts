@@ -1,8 +1,8 @@
-import { sampleEvents, sampleSettings } from "./sample";
+import { realEvents } from "./real-events";
 import type { AffiliateItem, EventRecord, Settings } from "./types";
 
 export function previewEvents(): EventRecord[] {
-  return sampleEvents.map((event) => ({
+  return realEvents.map((event) => ({
     id: event.id,
     title: event.title,
     description: event.description,
@@ -15,8 +15,8 @@ export function previewEvents(): EventRecord[] {
     djs: event.djs,
     tags: event.tags,
     ticketUrl: event.ticketUrl,
-    flyerUrl: event.flyerUrl,
-    isSample: true,
+    flyerUrl: "",
+    sourceUrl: event.sourceUrl,
     goingCount: 0,
     interestedCount: 0,
   }));
@@ -27,21 +27,18 @@ export function previewEvent(id: string) {
 }
 
 export function previewItems(eventId?: string): AffiliateItem[] {
-  const events = eventId ? sampleEvents.filter((event) => event.id === eventId) : sampleEvents;
-  return events.flatMap((event) =>
-    event.items.map((item, index) => ({
-      id: `${event.id}-item-${index + 1}`,
-      eventId: event.id,
-      title: item.title,
-      url: item.url,
-      imageUrl: item.imageUrl,
-      priceLabel: item.priceLabel,
-      merchant: item.merchant,
-      sortOrder: index,
-    })),
-  );
+  void eventId;
+  return [];
 }
 
 export function previewSettings(): Settings {
-  return { ...sampleSettings };
+  return {
+    amazonTag: "",
+    a8Html: "",
+    moshimoHtml: "",
+    bannerTitle: "",
+    bannerBody: "",
+    bannerUrl: "",
+    bannerImage: "",
+  };
 }

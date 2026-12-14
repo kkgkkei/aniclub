@@ -33,13 +33,13 @@ export function CalendarApp({ events }: { events: EventRecord[] }) {
   const key = monthKey(month.year, month.month);
 
   const areas = useMemo(() => {
-    const found = new Set(events.map((event) => event.area));
-    const preferred = ["渋谷", "新宿", "秋葉原", "下北沢", "中野", "池袋"];
+    const found = new Set(events.map((event) => event.area).filter(Boolean));
+    const preferred = ["渋谷", "秋葉原", "新宿", "六本木", "川崎", "沼袋", "代官山", "青山", "御徒町"];
     return [...preferred.filter((item) => found.has(item)), ...[...found].filter((item) => !preferred.includes(item))];
   }, [events]);
   const tags = useMemo(() => {
     const found = new Set(events.flatMap((event) => event.tags));
-    const preferred = ["アニソン", "ボカロ", "VTuber", "ゲーム音楽", "深夜"];
+    const preferred = ["アニソン", "ボカロ", "VTuber", "ゲーム音楽"];
     return [...preferred.filter((item) => found.has(item)), ...[...found].filter((item) => !preferred.includes(item))];
   }, [events]);
 

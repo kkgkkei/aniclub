@@ -16,7 +16,6 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
           date={event.date}
           area={event.area}
           flyerUrl={event.flyerUrl}
-          isSample={event.isSample}
           ended={ended}
           eager={eager}
           className="aspect-[4/5]"
@@ -24,13 +23,15 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
       </Link>
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3 text-sm">
-          <p className="font-num text-base text-[#f7f4ef]">
+          <p className="font-num whitespace-nowrap text-base text-[#f7f4ef]">
             {formatTimeRange(event.openTime, event.closeTime)}
             <span className="ml-1 text-xs text-[#d5d0e0]">JST</span>
           </p>
-          <p className="max-w-[58%] text-right text-sm leading-snug text-[#f7f4ef]">{event.price}</p>
+          {event.price ? (
+            <p className="max-w-[58%] text-right text-sm leading-snug text-[#f7f4ef]">{event.price}</p>
+          ) : null}
         </div>
-        <p className="text-sm text-[#d5d0e0]">{event.venue}</p>
+        <p className="text-sm text-[#d5d0e0]">{event.venue || "会場は告知を確認"}</p>
         {event.djs.length ? <p className="text-sm">{event.djs.join(" / ")}</p> : null}
         {event.tags.length ? (
           <ul className="flex flex-wrap gap-1.5">

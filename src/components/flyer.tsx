@@ -9,7 +9,6 @@ export function Flyer({
   date,
   area,
   flyerUrl,
-  isSample,
   ended,
   className,
   eager = false,
@@ -19,7 +18,6 @@ export function Flyer({
   date: string;
   area: string;
   flyerUrl: string;
-  isSample?: boolean;
   ended?: boolean;
   className?: string;
   eager?: boolean;
@@ -57,7 +55,7 @@ export function Flyer({
             {date.slice(8)}
           </p>
           <p className="absolute right-3 top-16 origin-top-right rotate-90 text-[10px] tracking-[0.45em] text-white/50">
-            ANIKURA
+            ANICLUBCAL
           </p>
         </div>
       )}
@@ -66,9 +64,8 @@ export function Flyer({
         <span className="rounded-full bg-[#0c0b10]/75 px-2.5 py-1 font-num text-xs text-white backdrop-blur">
           {formatDayHeading(date)}
         </span>
-        <span className="rounded-full bg-[#ff4d88] px-2.5 py-1 text-xs font-bold text-[#1a0a12]">{area}</span>
-        {isSample ? (
-          <span className="rounded-full bg-[#f7f4ef] px-2.5 py-1 text-xs font-bold text-[#1a0a12]">サンプル</span>
+        {area ? (
+          <span className="rounded-full bg-[#ff4d88] px-2.5 py-1 text-xs font-bold text-[#1a0a12]">{area}</span>
         ) : null}
         {ended ? (
           <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs text-white backdrop-blur">終了</span>

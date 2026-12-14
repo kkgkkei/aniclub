@@ -1,4 +1,4 @@
-import { addDays, isOvernight } from "./format";
+import { eventSpan, placeLabel } from "./format";
 import type { EventRecord } from "./types";
 
 function escapeText(value: string) {
@@ -27,8 +27,12 @@ function fold(line: string) {
   return result;
 }
 
-function stamp(date: string, time: string) {
-  return `${date.replaceAll("-", "")}T${time.replace(":", "")}00`;
+function stamp(at: { date: string; time: string }) {
+  return `${at.date.replaceAll("-", "")}T${at.time.replace(":", "")}00`;
+}
+
+function dateOnly(date: string) {
+  return date.replaceAll("-", "");
 }
 
 function utcStamp(date = new Date()) {
@@ -43,10 +47,10 @@ export function buildIcs(events: EventRecord[], siteUrl: string) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//sohganizer//anikura calendar//JP",
+    "PRODID:-//sohganizer//aniclubcal//JP",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:アニクラ暦",
+    "X-WR-CALNAME:Aniclubcal",
     "X-WR-TIMEZONE:Asia/Tokyo",
     "BEGIN:VTIMEZONE",
     "TZID:Asia/Tokyo",
@@ -61,13 +65,13 @@ export function buildIcs(events: EventRecord[], siteUrl: string) {
 
   const dtstamp = utcStamp();
   for (const event of events) {
-    const endDate = isOvernight(event.openTime, event.closeTime)
-      ? addDays(event.date, 1)
-      : event.date;
+    const span = eventSpan(event.date, event.openTime, event.closeTime);
+    const place = placeLabel(event.venue, event.area);
     const page = `${siteUrl}/events/${event.id}`;
     const description = [
       event.description,
       event.price,
+      event.sourceUrl ? `出典: ${event.sourceUrl}` : "",
       event.djs.length ? `DJ: ${event.djs.join(" / ")}` : "",
       event.tags.length ? event.tags.join(" / ") : "",
       page,
@@ -76,12 +80,18 @@ export function buildIcs(events: EventRecord[], siteUrl: string) {
       .join("\n");
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${event.id}@anikura.calendar`,
+      `UID:${event.id}@aniclubcal`,
       `DTSTAMP:${dtstamp}`,
-      `DTSTART;TZID=Asia/Tokyo:${stamp(event.date, event.openTime)}`,
-      `DTEND;TZID=Asia/Tokyo:${stamp(endDate, event.closeTime)}`,
+    );
+    if (span.allDay) {
+      lines.push(`DTSTART;VALUE=DATE:${dateOnly(span.startDate)}`, `DTEND;VALUE=DATE:${dateOnly(span.endDate)}`);
+    } else {
+      lines.push(`DTSTART;TZID=Asia/Tokyo:${stamp(span.start)}`);
+      if (span.end) lines.push(`DTEND;TZID=Asia/Tokyo:${stamp(span.end)}`);
+    }
+    lines.push(
       `SUMMARY:${escapeText(event.title)}`,
-      `LOCATION:${escapeText(`${event.venue}（${event.area}）`)}`,
+      ...(place ? [`LOCATION:${escapeText(place)}`] : []),
       `DESCRIPTION:${escapeText(description)}`,
       `URL:${page}`,
       "END:VEVENT",

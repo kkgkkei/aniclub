@@ -10,7 +10,7 @@ export async function GET() {
   return new Response(body, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'inline; filename="anikura.ics"',
+      "Content-Disposition": 'inline; filename="aniclubcal.ics"',
       "Cache-Control": "no-store",
     },
   });

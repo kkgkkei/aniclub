@@ -6,7 +6,7 @@ import path from "node:path";
 import { and, asc, count, eq } from "drizzle-orm";
 import { isPreviewBuild } from "./paths";
 import { previewEvent, previewEvents, previewItems, previewSettings } from "./preview-data";
-import { sampleEvents, sampleSettings } from "./sample";
+import { realEvents, SEED_VERSION } from "./real-events";
 import type {
   AffiliateDraft,
   AffiliateItem,
@@ -244,7 +244,7 @@ function mapEvent(row: any, counts: Counts): EventRecord {
     tags: parseJson(row.tags),
     ticketUrl: row.ticketUrl ?? "",
     flyerUrl: row.flyerUrl ?? "",
-    isSample: Number(row.isSample) === 1,
+    sourceUrl: row.sourceUrl ?? "",
     goingCount: counts.going,
     interestedCount: counts.interested,
   };
@@ -300,55 +300,39 @@ async function upsertSetting(ctx: Ctx, key: string, value: string) {
 }
 
 async function seedIfNeeded(ctx: Ctx): Promise<"inserted" | "skipped"> {
+  // Real events are inserted once per SEED_VERSION. Existing rows are never touched,
+  // so edits made in /admin survive later builds; bump SEED_VERSION to add new seeds.
   const seeded = await ctx.db
     .select()
     .from(ctx.s.settings)
-    .where(eq(ctx.s.settings.key, "seeded"));
-  if (seeded[0]?.value === "1") return "skipped";
-  const existing = await ctx.db.select({ id: ctx.s.events.id }).from(ctx.s.events);
-  if (existing.length > 0) {
-    await upsertSetting(ctx, "seeded", "1");
-    return "skipped";
-  }
+    .where(eq(ctx.s.settings.key, "seed_version"));
+  if (seeded[0]?.value === SEED_VERSION) return "skipped";
   const now = new Date().toISOString();
-  for (const event of sampleEvents) {
-    await ctx.db.insert(ctx.s.events).values({
-      id: event.id,
-      title: event.title,
-      description: event.description,
-      eventDate: event.date,
-      openTime: event.openTime,
-      closeTime: event.closeTime,
-      venue: event.venue,
-      area: event.area,
-      price: event.price,
-      djs: JSON.stringify(event.djs),
-      tags: JSON.stringify(event.tags),
-      ticketUrl: event.ticketUrl,
-      flyerUrl: event.flyerUrl,
-      isSample: 1,
-      createdAt: now,
-      updatedAt: now,
-    });
-    for (const [index, item] of event.items.entries()) {
-      await ctx.db.insert(ctx.s.affiliateItems).values({
-        id: `${event.id}-item-${index + 1}`,
-        eventId: event.id,
-        title: item.title,
-        url: item.url,
-        imageUrl: item.imageUrl,
-        priceLabel: item.priceLabel,
-        merchant: item.merchant,
-        sortOrder: index,
-      });
-    }
+  for (const event of realEvents) {
+    await ctx.db
+      .insert(ctx.s.events)
+      .values({
+        id: event.id,
+        title: event.title,
+        description: event.description,
+        eventDate: event.date,
+        openTime: event.openTime,
+        closeTime: event.closeTime,
+        venue: event.venue,
+        area: event.area,
+        price: event.price,
+        djs: JSON.stringify(event.djs),
+        tags: JSON.stringify(event.tags),
+        ticketUrl: event.ticketUrl,
+        flyerUrl: "",
+        sourceUrl: event.sourceUrl,
+        isSample: 0,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing({ target: ctx.s.events.id });
   }
-  const envTag = process.env.AMAZON_ASSOCIATE_TAG?.trim() ?? "";
-  const amazonTag = /^[A-Za-z0-9_-]{1,40}$/.test(envTag) ? envTag : sampleSettings.amazonTag;
-  for (const [key, value] of Object.entries({ ...sampleSettings, amazonTag })) {
-    await upsertSetting(ctx, key, value);
-  }
-  await upsertSetting(ctx, "seeded", "1");
+  await upsertSetting(ctx, "seed_version", SEED_VERSION);
   return "inserted";
 }
 
@@ -460,7 +444,7 @@ function eventValues(draft: EventDraft, now: string, createdAt = now) {
     tags: JSON.stringify(draft.tags),
     ticketUrl: draft.ticketUrl,
     flyerUrl: draft.flyerUrl,
-    isSample: draft.isSample ? 1 : 0,
+    sourceUrl: draft.sourceUrl,
     createdAt,
     updatedAt: now,
   };

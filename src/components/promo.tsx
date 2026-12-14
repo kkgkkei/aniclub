@@ -50,9 +50,6 @@ export function AffiliateCards({ items, amazonTag }: { items: AffiliateItem[]; a
                   </p>
                   <p className="mt-2 font-bold leading-snug">{item.title}</p>
                   {item.priceLabel ? <p className="mt-1 font-num text-sm text-[#d5d0e0]">{item.priceLabel}</p> : null}
-                  {item.title.includes("サンプル") ? (
-                    <p className="mt-1 text-xs text-[#d5d0e0]">実在しない見本です</p>
-                  ) : null}
                 </div>
               </div>
             </a>

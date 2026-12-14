@@ -53,13 +53,13 @@ const created = await json("/api/admin/events", {
     djs: "DJ確認",
     tags: "アニソン",
     ticketUrl: "https://example.com/e2e",
-    flyerUrl: "/flyers/flyer-sakura.jpg",
-    isSample: true,
+    flyerUrl: "",
+    sourceUrl: "https://x.com/example/status/1",
     items: [
       {
-        title: "【サンプル】確認CD",
-        url: "https://www.amazon.co.jp/s?k=sample",
-        imageUrl: "/flyers/merch-cd.jpg",
+        title: "確認用リンク",
+        url: "https://www.amazon.co.jp/s?k=test",
+        imageUrl: "",
         priceLabel: "¥1,000",
         merchant: "amazon",
       },

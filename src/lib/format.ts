@@ -23,8 +23,39 @@ export function formatDayHeading(iso: string) {
   return `${m}月${d}日（${WEEK[weekdayIndex(iso)]}）`;
 }
 
+/** Club times may run past midnight as 24:00–29:59 (e.g. 28:20 = 4:20 the next morning). */
 export function formatTimeRange(open: string, close: string) {
-  return close <= open ? `${open}–翌${close}` : `${open}–${close}`;
+  if (!open && !close) return "時間未掲載";
+  if (!close) return `${open}〜`;
+  if (!open) return `〜${close}`;
+  if (Number(close.slice(0, 2)) < 24 && close <= open) return `${open}–翌${close}`;
+  return `${open}–${close}`;
+}
+
+/** Turns "28:20" on a date into the real calendar date and a 00:00–23:59 clock time. */
+export function resolveClock(date: string, time: string) {
+  const hours = Number(time.slice(0, 2));
+  if (hours >= 24) {
+    return { date: addDays(date, Math.floor(hours / 24)), time: `${String(hours % 24).padStart(2, "0")}:${time.slice(3, 5)}` };
+  }
+  return { date, time };
+}
+
+/** Start and end of an event in JST. No start time means all-day; no end time means no end. */
+export function eventSpan(date: string, open: string, close: string) {
+  if (!open) return { allDay: true as const, startDate: date, endDate: addDays(date, 1) };
+  const start = resolveClock(date, open);
+  let end: { date: string; time: string } | null = null;
+  if (close) {
+    end = resolveClock(date, close);
+    if (Number(close.slice(0, 2)) < 24 && close <= open) end = { date: addDays(date, 1), time: close };
+  }
+  return { allDay: false as const, start, end };
+}
+
+export function placeLabel(venue: string, area: string) {
+  if (venue && area && !venue.includes(area)) return `${venue}（${area}）`;
+  return venue || area;
 }
 
 export function addDays(iso: string, days: number) {
@@ -68,10 +99,6 @@ export function monthMatrix(year: number, month: number) {
   return cells;
 }
 
-export function isOvernight(open: string, close: string) {
-  return close <= open;
-}
-
 export function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
@@ -106,9 +133,11 @@ export function shareText(input: {
 }) {
   const [, m, d] = input.date.split("-").map(Number);
   const tags = [...input.tags.slice(0, 3).map((tag) => `#${tag}`), "#アニクラ"].join(" ");
+  const place = placeLabel(input.venue, input.area);
+  const when = input.openTime ? ` ${formatTimeRange(input.openTime, input.closeTime)}` : "";
   return [
-    `【アニクラ】${input.title}`,
-    `${m}/${d} ${formatTimeRange(input.openTime, input.closeTime)}｜${input.area} ${input.venue}`,
+    `【Aniclubcal】${input.title}`,
+    `${m}/${d}${when}${place ? `｜${place}` : ""}`,
     tags,
     input.url,
   ].join("\n");
@@ -126,17 +155,18 @@ export function googleCalendarUrl(input: {
   djs: string[];
   url: string;
 }) {
-  const endDate = isOvernight(input.openTime, input.closeTime)
-    ? addDays(input.date, 1)
-    : input.date;
-  const stamp = (date: string, time: string) =>
-    `${date.replaceAll("-", "")}T${time.replace(":", "")}00`;
+  const span = eventSpan(input.date, input.openTime, input.closeTime);
+  const compact = (date: string) => date.replaceAll("-", "");
+  const stamp = (at: { date: string; time: string }) => `${compact(at.date)}T${at.time.replace(":", "")}00`;
+  const dates = span.allDay
+    ? `${compact(span.startDate)}/${compact(span.endDate)}`
+    : `${stamp(span.start)}/${stamp(span.end ?? span.start)}`;
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: input.title,
-    dates: `${stamp(input.date, input.openTime)}/${stamp(endDate, input.closeTime)}`,
+    dates,
     ctz: "Asia/Tokyo",
-    location: `${input.venue}（${input.area}）`,
+    location: placeLabel(input.venue, input.area),
     details: [input.description, input.price, input.djs.join(" / "), input.url]
       .filter(Boolean)
       .join("\n"),
