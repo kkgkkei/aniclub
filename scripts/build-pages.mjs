@@ -7,6 +7,7 @@ const stash = path.join(root, ".preview-stash");
 const moves = [
   ["src/app/api", "api"],
   ["src/app/admin", "admin"],
+  ["src/app/my", "my"],
 ];
 
 const patches = [
