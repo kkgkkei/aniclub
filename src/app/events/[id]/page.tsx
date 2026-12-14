@@ -3,10 +3,16 @@ import { notFound } from "next/navigation";
 import { EventView } from "@/components/event-view";
 import { getEvent, getSettings, listAffiliateItems, listAttendees } from "@/lib/db";
 import { formatDayHeading } from "@/lib/format";
-import { pageOrigin } from "@/lib/origin";
+import { siteOrigin } from "@/lib/origin";
 import { isPreviewBuild } from "@/lib/paths";
 
-export const dynamic = "force-dynamic";
+// Served from the ISR cache and refreshed in the background; RSVP writes revalidate it.
+export const revalidate = 120;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -27,7 +33,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
     listAttendees(id),
     listAffiliateItems(id),
     getSettings(),
-    pageOrigin(),
+    Promise.resolve(siteOrigin()),
   ]);
   return (
     <main id="main">

@@ -1,3 +1,4 @@
+import { revalidateEventPages } from "@/lib/revalidate";
 import { rateKey } from "@/lib/auth";
 import { consumeRate, deleteRsvp, upsertRsvp } from "@/lib/db";
 import { jsonError, readJson } from "@/lib/http";
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     avatarUrl: user?.image ?? "",
   });
   if (!saved) return jsonError("イベントが見つかりません。", 404);
+  revalidateEventPages(eventId);
   return Response.json({ ok: true, status, ...saved });
 }
 
@@ -62,5 +64,6 @@ export async function DELETE(request: Request) {
   const eventId = String(record.eventId ?? "");
   if (!token || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) return jsonError("入力を確認してください。", 400);
   const saved = await deleteRsvp(eventId, token);
+  revalidateEventPages(eventId);
   return Response.json({ ok: true, ...saved });
 }

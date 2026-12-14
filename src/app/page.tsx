@@ -3,7 +3,8 @@ import { CalendarApp } from "@/components/calendar-app";
 import { HtmlAds, PromoBanner } from "@/components/promo";
 import { getSettings, listEvents } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
+// Served from the ISR cache and refreshed in the background; RSVP writes revalidate it.
+export const revalidate = 120;
 
 export default async function HomePage() {
   const [events, settings] = await Promise.all([listEvents(), getSettings()]);

@@ -5,6 +5,7 @@ import { FlyerFull } from "@/components/flyer";
 import { eventRegion } from "@/lib/regions";
 import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
 import { AttendeeGroups } from "@/components/attendees";
+import { withSuggestedItems } from "@/lib/affiliate-suggest";
 import { PostCard } from "@/components/post-card";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
@@ -154,7 +155,7 @@ export function EventView({
           </p>
         ) : null}
 
-        <AffiliateCards items={items} amazonTag={settings.amazonTag} />
+        <AffiliateCards items={withSuggestedItems(items, event)} amazonTag={settings.amazonTag} />
       </div>
       <PromoBanner settings={settings} />
       <HtmlAds settings={settings} />

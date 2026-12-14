@@ -10,7 +10,7 @@ const moves = [
 ];
 
 const patches = [
-  ["src/app/page.tsx", 'export const dynamic = "force-dynamic";', 'export const dynamic = "force-static";'],
+  ["src/app/page.tsx", "export const revalidate = 120;", 'export const dynamic = "force-static";'],
   [
     "src/app/events/[id]/page.tsx",
     'import { getEvent, getSettings, listAffiliateItems, listAttendees } from "@/lib/db";',
@@ -18,7 +18,12 @@ const patches = [
   ],
   [
     "src/app/events/[id]/page.tsx",
-    'export const dynamic = "force-dynamic";',
+    `export const revalidate = 120;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return [];
+}`,
     `export const dynamic = "force-static";
 export const dynamicParams = false;
 

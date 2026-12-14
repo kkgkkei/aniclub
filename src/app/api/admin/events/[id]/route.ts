@@ -1,3 +1,4 @@
+import { revalidateEventPages } from "@/lib/revalidate";
 import { sessionFromRequest } from "@/lib/auth";
 import { deleteEvent, updateEvent } from "@/lib/db";
 import { jsonError, readJson } from "@/lib/http";
@@ -18,6 +19,7 @@ export async function PATCH(request: Request, context: RouteContext<"/api/admin/
   if (isFieldError(draft)) return jsonError(draft.error, 400);
   const event = await updateEvent(id, draft);
   if (!event) return jsonError("イベントが見つかりません。", 404);
+  revalidateEventPages(event?.id);
   return Response.json({ event });
 }
 
@@ -28,5 +30,6 @@ export async function DELETE(request: Request, context: RouteContext<"/api/admin
   if (!okId(id)) return jsonError("イベントが見つかりません。", 404);
   const removed = await deleteEvent(id);
   if (!removed) return jsonError("イベントが見つかりません。", 404);
+  revalidateEventPages();
   return Response.json({ ok: true });
 }

@@ -35,6 +35,7 @@ export function Flyer({
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           loading={eager ? "eager" : "lazy"}
+          decoding="async"
           onError={() => setBroken(true)}
         />
       ) : (
@@ -97,14 +98,16 @@ export function FlyerThumb({
   const [broken, setBroken] = useState(false);
   const photo = Boolean(flyerUrl) && !broken;
   const [glow, base, accent] = posterPalette(title + date);
+  const thumbSrc = listThumb(flyerUrl);
   return (
     <div className="relative aspect-[4/5] overflow-hidden bg-[#100e16]">
       {photo ? (
         <img
-          src={withBase(flyerUrl)}
+          src={withBase(thumbSrc)}
           alt={title + " フライヤー"}
           className="absolute inset-0 h-full w-full object-cover object-top"
           loading={eager ? "eager" : "lazy"}
+          decoding="async"
           onError={() => setBroken(true)}
         />
       ) : (
@@ -185,4 +188,14 @@ export function FlyerFull({
       </div>
     </div>
   );
+}
+
+/** Smaller image for list cards: local flyers have a 400px copy, pbs.twimg.com supports ?name=small. */
+export function listThumb(flyerUrl: string) {
+  const local = /^\/flyers\/([^/]+)\.jpg$/.exec(flyerUrl);
+  if (local) return "/flyers/thumb/" + local[1] + ".jpg";
+  if (/^https:\/\/pbs\.twimg\.com\//.test(flyerUrl) && !/[?&]name=/.test(flyerUrl)) {
+    return flyerUrl + (flyerUrl.includes("?") ? "&" : "?") + "name=small";
+  }
+  return flyerUrl;
 }

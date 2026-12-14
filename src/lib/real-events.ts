@@ -9,7 +9,7 @@ import type { EventSeed } from "./types";
 export const SEED_VERSION = "2026-12-15-x1";
 
 /** フライヤー画像を追加した版。flyer_url が空のシード行にだけ画像パスを入れます。 */
-export const FLYER_VERSION = "2026-12-15-flyers1";
+export const FLYER_VERSION = "2026-12-15-flyers2";
 
 export const realEvents: EventSeed[] = [
   {
@@ -46,7 +46,7 @@ export const realEvents: EventSeed[] = [
     ],
     "ticketUrl": "",
     "sourceUrl": "https://x.com/AvolutionTokyo/status/2132467215815610397",
-    "flyerUrl": ""
+    "flyerUrl": "/flyers/x-2132467215815610397.jpg"
   },
   {
     "id": "x-2132434242361573684",
@@ -413,7 +413,7 @@ export const realEvents: EventSeed[] = [
     ],
     "ticketUrl": "",
     "sourceUrl": "https://x.com/fujimoto0311/status/2131655589990367402",
-    "flyerUrl": ""
+    "flyerUrl": "/flyers/x-2131655589990367402.jpg"
   },
   {
     "id": "x-2131943440074358854",
@@ -737,7 +737,7 @@ export const realEvents: EventSeed[] = [
     ],
     "ticketUrl": "",
     "sourceUrl": "https://x.com/funnybunnyken/status/2130594181957775839",
-    "flyerUrl": ""
+    "flyerUrl": "/flyers/x-2130594181957775839.jpg"
   },
   {
     "id": "x-2131229060965732850",

@@ -1,3 +1,4 @@
+import { revalidateEventPages } from "@/lib/revalidate";
 import { sessionFromRequest } from "@/lib/auth";
 import { getSettings, saveSettings } from "@/lib/db";
 import { jsonError, readJson } from "@/lib/http";
@@ -19,5 +20,6 @@ export async function PUT(request: Request) {
     return jsonError("バナーのリンク形式を確認してください。", 400);
   }
   await saveSettings(parsed);
+  revalidateEventPages();
   return Response.json({ ok: true, settings: parsed });
 }

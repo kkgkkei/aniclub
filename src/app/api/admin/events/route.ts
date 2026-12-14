@@ -1,3 +1,4 @@
+import { revalidateEventPages } from "@/lib/revalidate";
 import { sessionFromRequest } from "@/lib/auth";
 import { createEvent } from "@/lib/db";
 import { jsonError, readJson } from "@/lib/http";
@@ -11,5 +12,6 @@ export async function POST(request: Request) {
   const draft = parseEventDraft(await readJson(request));
   if (isFieldError(draft)) return jsonError(draft.error, 400);
   const event = await createEvent(draft);
+  revalidateEventPages();
   return Response.json({ event }, { status: 201 });
 }
