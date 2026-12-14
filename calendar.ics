@@ -1,9 +1,9 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//sohganizer//anikura calendar//JP
+PRODID:-//sohganizer//aniclubcal//JP
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:アニクラ暦
+X-WR-CALNAME:Aniclubcal
 X-WR-TIMEZONE:Asia/Tokyo
 BEGIN:VTIMEZONE
 TZID:Asia/Tokyo
@@ -15,102 +15,606 @@ TZNAME:JST
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:sample-sakura@anikura.calendar
-DTSTAMP:20261214T185511Z
-DTSTART;TZID=Asia/Tokyo:20261218T180000
-DTEND;TZID=Asia/Tokyo:20261218T223000
-SUMMARY:【サンプル】桜ノ回路 vol.0
-LOCATION:架空ライブハウス「ネオン桜」（渋谷）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。\n前売 ¥2\,000 / 当日 ¥2\,500（1ドリンク別）\n
- DJ: DJサンプル・アオイ / DJサンプル・レン\nアニソン / 
- ボカロ\nhttps://kkgkkei.github.io/aniclub/events/sample-sakura
-URL:https://kkgkkei.github.io/aniclub/events/sample-sakura
+UID:x-2132400202635977176@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261215T190000
+DTEND;TZID=Asia/Tokyo:20261215T223000
+SUMMARY:こすのん vol.184
+LOCATION:シアターギルド代官山
+DESCRIPTION:¥2\,000/1D（キャッシュレスのみ）\n出典: https://x
+ .com/shgnzr/status/2132400202635977176\nhttps://kkgkkei.github.io/aniclub/
+ events/x-2132400202635977176
+URL:https://kkgkkei.github.io/aniclub/events/x-2132400202635977176
 END:VEVENT
 BEGIN:VEVENT
-UID:sample-circuit@anikura.calendar
-DTSTAMP:20261214T185511Z
-DTSTART;TZID=Asia/Tokyo:20261220T140000
-DTEND;TZID=Asia/Tokyo:20261220T180000
-SUMMARY:【サンプル】基板実験室
-LOCATION:架空スペース「基板の部屋」（秋葉原）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。\n¥1\,500（1ドリンク別）\nDJ: DJ架空ネオン / V
- Jサンプル・ユキ\nボカロ / VTuber\nhttps://kkgkkei.github.io/anic
- lub/events/sample-circuit
-URL:https://kkgkkei.github.io/aniclub/events/sample-circuit
+UID:x-2132467215815610397@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261216T180000
+SUMMARY:えぼりゅ
+LOCATION:BECK AKIBA（秋葉原）
+DESCRIPTION:週の真ん中のアニソンDJパーティ。\n¥2\,500（2
+ ドリンク付）／コスプレ割 ¥500\n出典: https://x.com/Avolutio
+ nTokyo/status/2132467215815610397\nDJ: わかさまちゃん（ゲスト
+ ）\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-213246721581
+ 5610397
+URL:https://kkgkkei.github.io/aniclub/events/x-2132467215815610397
 END:VEVENT
 BEGIN:VEVENT
-UID:sample-midnight@anikura.calendar
-DTSTAMP:20261214T185511Z
-DTSTART;TZID=Asia/Tokyo:20261226T230000
-DTEND;TZID=Asia/Tokyo:20261227T050000
-SUMMARY:【サンプル】真夜中の五線紙
-LOCATION:架空バー「真夜中の五線紙」（新宿）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。\n¥3\,000（1ドリンク込）\nDJ: DJサンプル・ア
- オイ\nアニソン / 深夜\nhttps://kkgkkei.github.io/aniclub/events/sa
- mple-midnight
-URL:https://kkgkkei.github.io/aniclub/events/sample-midnight
+UID:x-2132434242361573684@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261217T190000
+SUMMARY:センチュリー20/21 Vol.12
+LOCATION:秋葉原雷神2F
+DESCRIPTION:2021年までの懐かしいアニソンがかかるイベン
+ ト。参加表明で割引。\n出典: https://x.com/anicafe_RAIZEEN/stat
+ us/2132434242361573684\nDJ: 96HiME（ゲスト）\nアニソン\nhttps://k
+ kgkkei.github.io/aniclub/events/x-2132434242361573684
+URL:https://kkgkkei.github.io/aniclub/events/x-2132434242361573684
 END:VEVENT
 BEGIN:VEVENT
-UID:sample-countdown@anikura.calendar
-DTSTAMP:20261214T185511Z
+UID:x-2132398608268026305@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:DJアニメくん
+LOCATION:bar necco（愛媛（松山））
+DESCRIPTION:今期アニメ中心の原曲アニクラ。\n出典: https://
+ x.com/reLeaf_6/status/2132398608268026305\nアニソン\nhttps://kkgkkei.g
+ ithub.io/aniclub/events/x-2132398608268026305
+URL:https://kkgkkei.github.io/aniclub/events/x-2132398608268026305
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132437029040595453@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261219T123000
+DTEND;TZID=Asia/Tokyo:20261219T190000
+SUMMARY:エーファイル vol.67
+LOCATION:KOFU SPACE 101（甲府）
+DESCRIPTION:アニソンDJ×コスプレ。公式ポストへの「いい
+ ね」か「参加します」リプで当日500円OFF。\n出典: https:/
+ /x.com/yousuke_yui/status/2132437029040595453\nアニソン\nhttps://kkgkk
+ ei.github.io/aniclub/events/x-2132437029040595453
+URL:https://kkgkkei.github.io/aniclub/events/x-2132437029040595453
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132047271500071085@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261220T160000
+SUMMARY:アナログアニごっつ！vol.2
+LOCATION:なんば紅鶴（難波 日宝河原町会館4F）（大阪）
+DESCRIPTION:懐かしの名盤からレア盤まですべてアナログレ
+ コードで流すアニソンDJイベント。\n¥1\,500＋1D別\n出典:
+  https://x.com/misonoanigods/status/2132047271500071085\nDJ: masuzoe3 / 
+ あちゃぴん / hidaka / Shammy / テラマンチャ寺田 / マタム
+ ネ\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-213204727150
+ 0071085
+URL:https://kkgkkei.github.io/aniclub/events/x-2132047271500071085
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132056686542135686@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261222T190000
+SUMMARY:5年アニクラ Vol.50
+LOCATION:秋葉原雷神2F
+DESCRIPTION:¥2\,000（1D付／ツイプラ参加で500円割引）\n出典
+ : https://x.com/anicafe_RAIZEEN/status/2132056686542135686\nアニソン\n
+ https://kkgkkei.github.io/aniclub/events/x-2132056686542135686
+URL:https://kkgkkei.github.io/aniclub/events/x-2132056686542135686
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132064235773632954@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261222T190000
+SUMMARY:セカイとミライ vol.16
+LOCATION:秋葉原雷神
+DESCRIPTION:コンテンツ系ボカクラ。今回は「マジミラ」と
+ 「プロセカ」にフォーカス。VJ：shind、Izumiz。\n出典: htt
+ ps://x.com/anicafe_RAIZEEN/status/2132064235773632954\nDJ: Vtea（ゲス
+ ト） / ツナ（ゲスト）\nボカロ\nhttps://kkgkkei.github.io/anicl
+ ub/events/x-2132064235773632954
+URL:https://kkgkkei.github.io/aniclub/events/x-2132064235773632954
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132049135956316325@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261223T190000
+DTEND;TZID=Asia/Tokyo:20261223T230000
+SUMMARY:EMotionCapture（エモきゃぶ）
+LOCATION:秋葉原雷神3F
+DESCRIPTION:学生団体Cross NotesによるVtuber・Vsinger楽曲中心イ
+ ベント。\n¥1\,500＋1D（Twipla割 ¥1\,000＋1D）\n出典: https://
+ x.com/anicafe_RAIZEEN/status/2132049135956316325\nVTuber\nhttps://kkgkkei.
+ github.io/aniclub/events/x-2132049135956316325
+URL:https://kkgkkei.github.io/aniclub/events/x-2132049135956316325
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132388945086361859@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261223T190000
+SUMMARY:ロクアニ Vol.16
+LOCATION:秋葉原雷神2F
+DESCRIPTION:「ロックなアニソン」のDJイベント。\n出典: htt
+ ps://x.com/anicafe_RAIZEEN/status/2132388945086361859\nアニソン\nhttps
+ ://kkgkkei.github.io/aniclub/events/x-2132388945086361859
+URL:https://kkgkkei.github.io/aniclub/events/x-2132388945086361859
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132520672324968616@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+SUMMARY:めがねないと Vol.2
+DESCRIPTION:出演者の告知より。\n出典: https://x.com/r__sud/statu
+ s/2132520672324968616\nhttps://kkgkkei.github.io/aniclub/events/x-21325206
+ 72324968616
+URL:https://kkgkkei.github.io/aniclub/events/x-2132520672324968616
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130633562546176036@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261226T130000
+DTEND;TZID=Asia/Tokyo:20261226T190000
+SUMMARY:Virtual AID vol.12
+LOCATION:栄RELATION（名古屋）
+DESCRIPTION:名古屋発・VTuber楽曲メインのDJイベント。2026年
+ ラスト開催。VJ：おうい。\n¥3\,000（参加表明 ¥2\,600）
+ ／1D付\n出典: https://x.com/virtual_aid_of/status/2130633562546176036\
+ nDJ: AutuMxxxN（ゲスト） / くろぴか（ゲスト）\nVTuber\nhttps
+ ://kkgkkei.github.io/aniclub/events/x-2130633562546176036
+URL:https://kkgkkei.github.io/aniclub/events/x-2130633562546176036
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132343604890705937@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261227T000000
+DTEND;TZID=Asia/Tokyo:20261227T044000
+SUMMARY:Subculture Splash! Part.3（さぶすぷ）
+LOCATION:秋葉原雷神3F
+DESCRIPTION:¥2\,000＋1D（500円）\n出典: https://x.com/anicafe_RAIZEE
+ N/status/2132343604890705937\nhttps://kkgkkei.github.io/aniclub/events/x-2
+ 132343604890705937
+URL:https://kkgkkei.github.io/aniclub/events/x-2132343604890705937
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132485020468105712@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261227T140000
+DTEND;TZID=Asia/Tokyo:20261227T230000
+SUMMARY:n年アニクラ Leap.2（5年アニクラ スピンオフ）
+LOCATION:秋葉原雷神2F
+DESCRIPTION:2007年〜2017年のアニメOP・ED・挿入歌が流れます
+ 。\n¥2\,500（1D付）\n出典: https://x.com/inotti_y/status/2132485020
+ 468105712\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-213248
+ 5020468105712
+URL:https://kkgkkei.github.io/aniclub/events/x-2132485020468105712
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132365642523365784@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261228T190000
+DTEND;TZID=Asia/Tokyo:20261228T230000
+SUMMARY:アニソン紅白歌合戦2026（アニクラ紅白）
+LOCATION:秋葉原雷神2F
+DESCRIPTION:年末恒例のアニクラ合戦。\n¥2\,000（1D付／Twipla
+ 参加表明で500円OFF）\n出典: https://x.com/SHIROBAKO1997/status/21
+ 32365642523365784\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/
+ x-2132365642523365784
+URL:https://kkgkkei.github.io/aniclub/events/x-2132365642523365784
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132466122981273845@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:冬の宴2026
+LOCATION:CLUB CITTA'（川崎）
+DESCRIPTION:「今年のアニクラの総決算」。ゲボナイ／ヲタ
+ キラ／きつたぬEX／そーアニ など複数のアニクラが出
+ 演。\n出典: https://x.com/kanata_fish/status/2132466122981273845\nア
+ ニソン\nhttps://kkgkkei.github.io/aniclub/events/x-2132466122981273845
+URL:https://kkgkkei.github.io/aniclub/events/x-2132466122981273845
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132497180132819258@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20261230T150000
+DTEND;TZID=Asia/Tokyo:20261230T220000
+SUMMARY:平日のアニトト 年末スペシャル
+LOCATION:渋谷R-LOUNGE 7F
+DESCRIPTION:デイタイム開催の年末スペシャル。VJ：マシュ
+ ー／くらやみのいる／世龍。スタッフ：みいエル、み
+ らい・ディゴリー、かえ、ニューすずしん。12/30・12/31
+ 限定でRラウンジのリストバンドを配る企画にも参加。\
+ n¥1\,500/1D\n出典: https://x.com/mirror_nation/status/21324971801328192
+ 58\nDJ: iuri / えのきづ / hiro / GuySaaN / MORI / 佳乃 / えあ / 
+ ぶなしめじ / きょろぽちゃ / うかせらい / sohganizer / DJ H
+ IROMASA / mirror\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x
+ -2132497180132819258
+URL:https://kkgkkei.github.io/aniclub/events/x-2132497180132819258
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131561211682832760@aniclubcal
+DTSTAMP:20261214T192351Z
 DTSTART;TZID=Asia/Tokyo:20261231T220000
 DTEND;TZID=Asia/Tokyo:20270101T050000
-SUMMARY:【サンプル】存在しないカウントダウン
-LOCATION:架空ホール「零時の舞台裏」（新宿）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。 年末の実在イベントではありません。\n前
- 売 ¥4\,000 / 当日 ¥4\,500\nDJ: DJサンプル・レン / DJ架空ネ
- オン\nアニソン / ボカロ / 深夜\nhttps://kkgkkei.github.io/anicl
- ub/events/sample-countdown
-URL:https://kkgkkei.github.io/aniclub/events/sample-countdown
+SUMMARY:COUNT DOWN CAOFF WEST220 2026→2027
+LOCATION:club vijon（北堀江）（大阪）
+DESCRIPTION:カウントダウン開催。2026年アニソンランキン
+ グ企画あり。\n出典: https://x.com/CAOFF_WEST/status/21315612116828
+ 32760\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-2131561211
+ 682832760
+URL:https://kkgkkei.github.io/aniclub/events/x-2131561211682832760
 END:VEVENT
 BEGIN:VEVENT
-UID:sample-record@anikura.calendar
-DTSTAMP:20261214T185511Z
-DTSTART;TZID=Asia/Tokyo:20270110T150000
-DTEND;TZID=Asia/Tokyo:20270110T190000
-SUMMARY:【サンプル】レコードの影、午後
-LOCATION:架空カフェ「レコードの影」（下北沢）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。\n無料（1オーダー制）\nDJ: DJサンプル・レン
- \nアニソン / ゲーム音楽\nhttps://kkgkkei.github.io/aniclub/events
- /sample-record
-URL:https://kkgkkei.github.io/aniclub/events/sample-record
+UID:x-2132471592710234250@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270101T140000
+SUMMARY:新年から始めるアニクラ
+LOCATION:御徒町KKP
+DESCRIPTION:新年一発目のアニソンオールDJイベント。当日
+ バーカンもあり。\n¥2\,700（1D付／参加表明500円引き）\n
+ 出典: https://x.com/yusay_4/status/2132471592710234250\nアニソン\nht
+ tps://kkgkkei.github.io/aniclub/events/x-2132471592710234250
+URL:https://kkgkkei.github.io/aniclub/events/x-2132471592710234250
 END:VEVENT
 BEGIN:VEVENT
-UID:sample-dawn@anikura.calendar
-DTSTAMP:20261214T185511Z
-DTSTART;TZID=Asia/Tokyo:20270117T180000
-DTEND;TZID=Asia/Tokyo:20270117T230000
-SUMMARY:【サンプル】電脳初日の出はやりません
-LOCATION:架空クラブ「水平線」（渋谷）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。\n¥2\,500（1ドリンク別）\nDJ: VJサンプル・ユ
- キ / DJ架空ネオン\nボカロ / VTuber\nhttps://kkgkkei.github.io/ani
- club/events/sample-dawn
-URL:https://kkgkkei.github.io/aniclub/events/sample-dawn
+UID:x-2132143351495606746@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270103T110000
+DTEND;TZID=Asia/Tokyo:20270103T170000
+SUMMARY:ぎふヲタフェス「柳カル大作戦」
+LOCATION:JR岐阜駅前 信長ゆめ広場
+DESCRIPTION:アニソンDJノンストップ、コスプレ選手権、フ
+ ードブースなど。\n入場無料\n出典: https://x.com/gifu_wota_fe
+ s/status/2132143351495606746\nアニソン\nhttps://kkgkkei.github.io/anic
+ lub/events/x-2132143351495606746
+URL:https://kkgkkei.github.io/aniclub/events/x-2132143351495606746
 END:VEVENT
 BEGIN:VEVENT
-UID:sample-no-flyer@anikura.calendar
-DTSTAMP:20261214T185511Z
-DTSTART;TZID=Asia/Tokyo:20261227T190000
-DTEND;TZID=Asia/Tokyo:20261227T233000
-SUMMARY:【サンプル】フライヤー未着の夜
-LOCATION:架空ルーム「名前のない箱」（中野）
-DESCRIPTION:これは実在しないサンプルイベントです\, 画面
- 確認用の架空のアニクラです。会場も出演者もすべて
- 架空です。 画像がないときのポスター枠の見本です。\
- n¥1\,000\nDJ: DJサンプル・アオイ\nアニソン\nhttps://kkgkkei.g
- ithub.io/aniclub/events/sample-no-flyer
-URL:https://kkgkkei.github.io/aniclub/events/sample-no-flyer
+UID:x-2131655589990367402@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270103T120000
+SUMMARY:宇都宮アニソン万博 vol.12
+LOCATION:オリオンスクエア（宇都宮）
+DESCRIPTION:野外アニクラ。\n出典: https://x.com/fujimoto0311/statu
+ s/2131655589990367402\nアニソン\nhttps://kkgkkei.github.io/aniclub/eve
+ nts/x-2131655589990367402
+URL:https://kkgkkei.github.io/aniclub/events/x-2131655589990367402
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131943440074358854@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270103T190000
+SUMMARY:踊る大特撮ロボ
+LOCATION:秋葉原雷神2F
+DESCRIPTION:特撮・ロボット＆メカ物ソングのイベント。会
+ 場でリクエスト可能。\n出典: https://x.com/anicafe_RAIZEEN/stat
+ us/2131943440074358854\nhttps://kkgkkei.github.io/aniclub/events/x-2131943
+ 440074358854
+URL:https://kkgkkei.github.io/aniclub/events/x-2131943440074358854
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2129736038281343120@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270107T190000
+DTEND;TZID=Asia/Tokyo:20270107T230000
+SUMMARY:FAIンダー
+LOCATION:FAI AOYAMA（青山）
+DESCRIPTION:マニアックなジャンルや意外性のあるジャンル
+ がかかるDJイベント。\n出典: https://x.com/tkymsandayo/status/21
+ 29736038281343120\nhttps://kkgkkei.github.io/aniclub/events/x-212973603828
+ 1343120
+URL:https://kkgkkei.github.io/aniclub/events/x-2129736038281343120
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131313035818013021@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270108T223000
+DTEND;TZID=Asia/Tokyo:20270109T042000
+SUMMARY:おしばに 〜お縛りあにくら〜
+LOCATION:MAHARAJA ANNEX（六本木）
+DESCRIPTION:新年1発目のアニクラ。今回の縛りは【楽器】
+ 。\n入場無料\n出典: https://x.com/shgnzr/status/2131313035818013021
+ \nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-213131303581801
+ 3021
+URL:https://kkgkkei.github.io/aniclub/events/x-2131313035818013021
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132412250770272765@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270109T130000
+SUMMARY:VOCALOID FREAK VOL.167（ボカフリ）
+LOCATION:渋谷Z MARUYAMA
+DESCRIPTION:ボーカロイドオンリーDJパーティ。\n出典: https:
+ //x.com/sukimono_V_F/status/2132412250770272765\nDJ: あんたれすP（
+ ゲスト）\nボカロ\nhttps://kkgkkei.github.io/aniclub/events/x-213241
+ 2250770272765
+URL:https://kkgkkei.github.io/aniclub/events/x-2132412250770272765
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130278900832068016@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270109T130000
+DTEND;TZID=Asia/Tokyo:20270109T190000
+SUMMARY:ANCIENT TIMES 第16巻（えんたい）
+LOCATION:月あかり夢てらす（川崎）
+DESCRIPTION:2004年までの古アニソンDJイベント。\n出典: https
+ ://x.com/sacurea_sbr55/status/2130278900832068016\nアニソン\nhttps://k
+ kgkkei.github.io/aniclub/events/x-2130278900832068016
+URL:https://kkgkkei.github.io/aniclub/events/x-2130278900832068016
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132133311028007116@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270109T151500
+SUMMARY:AniMaze 番外編 秘密の庭 — The First Gate —
+LOCATION:秋葉原MOGRA
+DESCRIPTION:savage genius Presents。出演：savage genius、bamboo（milk
+ tub）、Faylan、yozuca*、ささかまリス子。VJ：NOMU、O.A.：Ann
+ A。ライブ＋DJ。OPENは15:15。\n一般 ¥5\,000／特別 ¥10\,000\n
+ 出典: https://x.com/aa_sg/status/2132133311028007116\nDJ: behemoth / 木
+ 下\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-213213331102
+ 8007116
+URL:https://kkgkkei.github.io/aniclub/events/x-2132133311028007116
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131935889937043902@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270110T140000
+SUMMARY:マスクラ研 15（新年会）
+LOCATION:秋葉原雷神3F
+DESCRIPTION:女性声優の楽曲を中心にした新年会。\n¥2\,000
+ （1ドリンク込）\n出典: https://x.com/anicafe_RAIZEEN/status/21319
+ 35889937043902\nhttps://kkgkkei.github.io/aniclub/events/x-213193588993704
+ 3902
+URL:https://kkgkkei.github.io/aniclub/events/x-2131935889937043902
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130966251241402685@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270115T225000
+SUMMARY:VOCALOID BOILER（ボカボイラー）新年回
+LOCATION:なんばMILULARI Legacy（大阪）
+DESCRIPTION:ボカロ6割以上のボイラールームスタイル。参
+ 加表明の方法が変更。\n当日 ¥3\,100／前売 ¥2\,600／学割
+  ¥2\,100（1D込）\n出典: https://x.com/milulari/status/21309662512414
+ 02685\nボカロ\nhttps://kkgkkei.github.io/aniclub/events/x-2130966251241
+ 402685
+URL:https://kkgkkei.github.io/aniclub/events/x-2130966251241402685
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132490523491631359@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:パークビーツ 5周年
+DESCRIPTION:「毎回異常に盛り上がる超パーティー系アニク
+ ラ」（出演者の告知より）。\n出典: https://x.com/djshimamura
+ /status/2132490523491631359\nアニソン\nhttps://kkgkkei.github.io/anicl
+ ub/events/x-2132490523491631359
+URL:https://kkgkkei.github.io/aniclub/events/x-2132490523491631359
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131715546597179412@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270116T140000
+SUMMARY:Vocaloid Standard Regulation VOL.10（ボカスタレ）
+LOCATION:渋谷R LOUNGE
+DESCRIPTION:ボーカロイドオンリーDJパーティ。\n出典: https:
+ //x.com/VocaStr_3year/status/2131715546597179412\nボカロ\nhttps://kkgkk
+ ei.github.io/aniclub/events/x-2131715546597179412
+URL:https://kkgkkei.github.io/aniclub/events/x-2131715546597179412
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130982756561854539@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270117T125000
+SUMMARY:ヘラボカ vol.2
+LOCATION:なんばMILULARI Legacy（大阪）
+DESCRIPTION:「やみ（闇・病み）」をテーマにしたダークな
+ ボカロDJイベント。Twiplaの「参加する」登録で入場割引
+ 。\n出典: https://x.com/ema_wired/status/2130982756561854539\nボカロ
+ \nhttps://kkgkkei.github.io/aniclub/events/x-2130982756561854539
+URL:https://kkgkkei.github.io/aniclub/events/x-2130982756561854539
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131701964476121237@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270117T150000
+DTEND;TZID=Asia/Tokyo:20270117T220000
+SUMMARY:ボカニソン（VocAnison）Vol.3 ＆ 2周年記念回
+LOCATION:秋葉原雷神3F
+DESCRIPTION:アニソンとボカロが交互に流れるDJイベント。
+ ツイプラ登録で500円OFF。\n出典: https://x.com/vocanison/status/
+ 2131701964476121237\nアニソン / ボカロ\nhttps://kkgkkei.github.io/a
+ niclub/events/x-2131701964476121237
+URL:https://kkgkkei.github.io/aniclub/events/x-2131701964476121237
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131333043386564955@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270117T150000
+DTEND;TZID=Asia/Tokyo:20270117T213000
+SUMMARY:第1回 あめたもるふぉ〜ぜ
+LOCATION:六本木MAHARAJA ANNEX 7F
+DESCRIPTION:オールジャンルイベント。今回は【ボカロ・女
+ 性向け作品】特集。コスプレ参加歓迎。\n出典: https://x.
+ com/AMETA_cos/status/2131333043386564955\nボカロ\nhttps://kkgkkei.githu
+ b.io/aniclub/events/x-2131333043386564955
+URL:https://kkgkkei.github.io/aniclub/events/x-2131333043386564955
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130960066409062806@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270123T130000
+SUMMARY:Another VOCALOID（アナボカ）vol.2
+LOCATION:なんばMILULARI Legacy（大阪）
+DESCRIPTION:いろいろな合成音声に出会うボカクラ。\nDOOR ¥
+ 3\,100／Twipla割 ¥2\,600\n出典: https://x.com/Another_VOC/status/2130
+ 960066409062806\nボカロ\nhttps://kkgkkei.github.io/aniclub/events/x-213
+ 0960066409062806
+URL:https://kkgkkei.github.io/aniclub/events/x-2130960066409062806
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132406273719312475@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270123T140000
+DTEND;TZID=Asia/Tokyo:20270123T180000
+SUMMARY:holo▷IGNITE Vol.7
+LOCATION:秋葉原雷神3F
+DESCRIPTION:hololive楽曲OnlyのDJイベント。\n¥2\,500/1D\n出典: ht
+ tps://x.com/makooooooo7/status/2132406273719312475\nVTuber\nhttps://kkgkke
+ i.github.io/aniclub/events/x-2132406273719312475
+URL:https://kkgkkei.github.io/aniclub/events/x-2132406273719312475
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130644785841188953@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270123T143000
+SUMMARY:第3回 お前がボカロになるんだよ！（おまボカ）
+LOCATION:沼袋section9
+DESCRIPTION:DJは全員ボカロのコスプレ。コスプレや法被、
+ フルグラTなど好きな服で楽しむコンセプトのボカクラ
+ 。\n出典: https://x.com/OmaVOCA_club/status/2130644785841188953\nボカ
+ ロ\nhttps://kkgkkei.github.io/aniclub/events/x-2130644785841188953
+URL:https://kkgkkei.github.io/aniclub/events/x-2130644785841188953
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130979821383737595@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270124T000000
+DTEND;TZID=Asia/Tokyo:20270124T050000
+SUMMARY:ナドビ 7周年
+LOCATION:月あかり夢てらす（川崎）
+DESCRIPTION:DJに加え、霧島若歌さんのLIVEあり。\n出典: https
+ ://x.com/iuri_1704/status/2130979821383737595\nアニソン\nhttps://kkgkk
+ ei.github.io/aniclub/events/x-2130979821383737595
+URL:https://kkgkkei.github.io/aniclub/events/x-2130979821383737595
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130594181957775839@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270128T180000
+DTEND;TZID=Asia/Tokyo:20270128T230000
+SUMMARY:肉バル アニソンナイト
+LOCATION:OINGO BOINGO（浦添市安波茶2-1-6）（沖縄（浦添））
+DESCRIPTION:ビュッフェ付きアニソンDJイベント。要予約。S
+ TART 19:00、23時以降アフターあり。\n出典: https://x.com/funny
+ bunnyken/status/2130594181957775839\nアニソン\nhttps://kkgkkei.github.
+ io/aniclub/events/x-2130594181957775839
+URL:https://kkgkkei.github.io/aniclub/events/x-2130594181957775839
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131229060965732850@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270130T130000
+SUMMARY:VocaCraves（ボカクレ）
+LOCATION:岩国ロックカントリー（T-est Building Marifu）（山口
+ （岩国））
+DESCRIPTION:VOCALOID×Trance＆Bassmusicイベント。\nDoor ¥3\,000（1D
+ 込）\n出典: https://x.com/KABAOnithm/status/2131229060965732850\nボ
+ カロ\nhttps://kkgkkei.github.io/aniclub/events/x-2131229060965732850
+URL:https://kkgkkei.github.io/aniclub/events/x-2131229060965732850
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132434221776122231@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270130T130000
+DTEND;TZID=Asia/Tokyo:20270130T190000
+SUMMARY:ぼかてぇちゃーむ（歌い手ぇてぇ × ボカチャーム
+ ）
+LOCATION:Music BARあみゅ〜ず（新潟（古町））
+DESCRIPTION:歌い手楽曲、歌ってみた、ボカロ＆ボカロP関
+ 連楽曲まで楽しめるコラボDJイベント。\n参加表明で ¥2
+ \,500（1D付）\n出典: https://x.com/KA_mi_RU/status/213243422177612223
+ 1\nボカロ\nhttps://kkgkkei.github.io/aniclub/events/x-21324342217761222
+ 31
+URL:https://kkgkkei.github.io/aniclub/events/x-2132434221776122231
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2130232917158982018@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270131T140000
+DTEND;TZID=Asia/Tokyo:20270131T200000
+SUMMARY:シブヤノアニクラ vol.5 1st Anniversary Special
+LOCATION:R LOUNGE 7F（渋谷）
+DESCRIPTION:アニソン原曲中心。新レギュラーを迎えてリニ
+ ューアル。\n出典: https://x.com/tamutamu624/status/2130232917158982
+ 018\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-213023291715
+ 8982018
+URL:https://kkgkkei.github.io/aniclub/events/x-2130232917158982018
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132432705564594625@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270206T130000
+SUMMARY:アハンウフン女よ〜んアニクラ〜第1章〜
+LOCATION:沼袋section 9
+DESCRIPTION:出演者は全員女性。\n出典: https://x.com/z_pinchan/st
+ atus/2132432705564594625\nアニソン\nhttps://kkgkkei.github.io/aniclub/
+ events/x-2132432705564594625
+URL:https://kkgkkei.github.io/aniclub/events/x-2132432705564594625
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131376164132557291@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270207T130000
+DTEND;TZID=Asia/Tokyo:20270207T210000
+SUMMARY:ボカとわ 雪ミクSP2027
+LOCATION:札幌BAR LOCOTONTE
+DESCRIPTION:雪ミク開催期間のボカロDJイベント。\n¥3\,000（
+ 1D付）／割引 ¥2\,500\n出典: https://x.com/yutrium_39/status/213137
+ 6164132557291\nボカロ\nhttps://kkgkkei.github.io/aniclub/events/x-21313
+ 76164132557291
+URL:https://kkgkkei.github.io/aniclub/events/x-2131376164132557291
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132267118330892490@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:FAIなるふぁんたじー
+DESCRIPTION:ゲーソン、J-POP、アニソン、ボカロなんでもあ
+ りのDJイベント。メンバーは続報あり。\n出典: https://x.c
+ om/tkymsandayo/status/2132267118330892490\nアニソン / ボカロ\nhttps
+ ://kkgkkei.github.io/aniclub/events/x-2132267118330892490
+URL:https://kkgkkei.github.io/aniclub/events/x-2132267118330892490
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132450177449652600@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+SUMMARY:オタホイ
+LOCATION:福岡
+DESCRIPTION:福岡発の懐古系アニクラ。\n出典: https://x.com/kou
+ ta25djk/status/2132450177449652600\nアニソン\nhttps://kkgkkei.github.i
+ o/aniclub/events/x-2132450177449652600
+URL:https://kkgkkei.github.io/aniclub/events/x-2132450177449652600
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2132391016225464763@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270221T130000
+DTEND;TZID=Asia/Tokyo:20270221T193000
+SUMMARY:アニクラ無法地帯一歩手前 vol.17
+LOCATION:新宿azito
+DESCRIPTION:終了は19時半頃。事前登録で割引あり。\n¥3\,500
+ （1ドリンク付）\n出典: https://x.com/monokumaP/status/21323910162
+ 25464763\nアニソン\nhttps://kkgkkei.github.io/aniclub/events/x-2132391
+ 016225464763
+URL:https://kkgkkei.github.io/aniclub/events/x-2132391016225464763
+END:VEVENT
+BEGIN:VEVENT
+UID:x-2131706882439954715@aniclubcal
+DTSTAMP:20261214T192351Z
+DTSTART;TZID=Asia/Tokyo:20270227T140000
+SUMMARY:UNITE NOTES 同窓会（UN同窓会）
+LOCATION:月あかり夢てらす（川崎）
+DESCRIPTION:声サ連アニクラ発足10年を祝う、OBと現役生が
+ 集う同窓会。出演者は後日公開予定。\n出典: https://x.com
+ /unite_notes/status/2131706882439954715\nアニソン\nhttps://kkgkkei.git
+ hub.io/aniclub/events/x-2131706882439954715
+URL:https://kkgkkei.github.io/aniclub/events/x-2131706882439954715
 END:VEVENT
 END:VCALENDAR

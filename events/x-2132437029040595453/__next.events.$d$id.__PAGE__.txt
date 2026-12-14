@@ -1,0 +1,28 @@
+2:"$Sreact.fragment"
+3:"/aniclub/_next/static/chunks/13tsbee-9k8sw.js"
+4:I[39756,["$3"],"default"]
+5:I[37457,["$3"],"default"]
+c:"/aniclub/_next/static/chunks/343puhluakswb.js"
+d:I[92540,["$3","$c"],"EventView"]
+e:I[97367,["$3"],"OutletBoundary"]
+f:"$Sreact.suspense"
+12:"ViewportBoundary"
+13:I[97367,["$3"],"$12"]
+14:"MetadataBoundary"
+15:I[97367,["$3"],"$14"]
+16:I[27201,["$3"],"IconMark"]
+7:X
+7:C
+8:X
+b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","main",null,{"id":"main","children":["$","$Ld",null,{"event":{"id":"x-2132437029040595453","title":"エーファイル vol.67","description":"アニソンDJ×コスプレ。公式ポストへの「いいね」か「参加します」リプで当日500円OFF。","date":"2026-12-19","openTime":"12:30","closeTime":"19:00","venue":"KOFU SPACE 101","area":"甲府","price":"","djs":[],"tags":["アニソン"],"ticketUrl":"","flyerUrl":"","sourceUrl":"https://x.com/yousuke_yui/status/2132437029040595453","goingCount":0,"interestedCount":0},"initialAttendees":[],"items":[],"settings":{"amazonTag":"","a8Html":"","moshimoHtml":"","bannerTitle":"","bannerBody":"","bannerUrl":"","bannerImage":""},"pageUrl":"https://kkgkkei.github.io/aniclub/events/x-2132437029040595453/"}]}],[["$","script","script-0",{"src":"/aniclub/_next/static/chunks/343puhluakswb.js","async":true}]],["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":null,"s":"$8"}}]]
+9:[["children",{"s":{"n":"id","t":"d","k":"x-2132437029040595453","s":[]},"h":131168,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@a","v":"$7","s":"$8"},"c":"$Qb"}]]
+1:[["children",{"s":"events","h":262208,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@6","v":"$7","s":"$8"},"c":"$Q9"}]]
+0:{"t":{"t":{"s":"","h":262164,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0c0b10"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"エーファイル vol.67｜Aniclubcal"}],["$","meta","1",{"name":"description","content":"12月19日（土） 甲府 KOFU SPACE 101"}],["$","meta","2",{"name":"application-name","content":"Aniclubcal"}],["$","link","3",{"rel":"manifest","href":"/aniclub/manifest.webmanifest"}],["$","meta","4",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","5",{"name":"twitter:title","content":"Aniclubcal"}],["$","meta","6",{"name":"twitter:description","content":"アニソン・ボカロ・VTuber系クラブイベントのカレンダー。"}],["$","meta","7",{"name":"twitter:image","content":"https://kkgkkei.github.io/aniclub/og.png"}],["$","link","8",{"rel":"icon","href":"/aniclub/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","9",{"rel":"icon","href":"/aniclub/icon.svg?icon.2kdiwjxzg04ai.svg","sizes":"any","type":"image/svg+xml"}],["$","$L16","10",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@17","v":null,"s":"$8"}},"u":"$@18","b":"sFucEFwAENn-WRZkQoNWb"}
+10:null
+18:true
+8:300
+8:C
+a:"$undefined"
+6:"$undefined"
+17:"$undefined"
+11:"$undefined"
