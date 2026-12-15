@@ -137,9 +137,9 @@ export function shareText(input: {
   const when = input.openTime ? ` ${formatTimeRange(input.openTime, input.closeTime)}` : "";
   return [
     `【animeclubch_】`,
-    input.title,
-    `${m}/${d}${when}`,
-    ...(place ? [place] : []),
+    `🎧 ${input.title}`,
+    `📅 ${m}/${d}${when}`,
+    ...(place ? [`📍 ${place}`] : []),
     tags,
     input.url,
   ].join("\n");
