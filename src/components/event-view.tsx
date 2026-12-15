@@ -129,6 +129,25 @@ export function EventView({
             href={`https://x.com/intent/post?text=${encodeURIComponent(share)}`}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={async (e) => {
+              // Phones: open the share sheet with the flyer image attached (pick X there).
+              // Elsewhere, or if that fails, the normal X post link opens; the URL card shows the flyer.
+              const flyer = event.flyerUrl;
+              if (!flyer || typeof navigator === "undefined" || !navigator.canShare) return;
+              e.preventDefault();
+              try {
+                const res = await fetch(flyer, { mode: "cors" });
+                if (!res.ok) throw new Error("fetch");
+                const blob = await res.blob();
+                const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : "jpg";
+                const file = new File([blob], `flyer.${ext}`, { type: blob.type || "image/jpeg" });
+                if (!navigator.canShare({ files: [file] })) throw new Error("noshare");
+                await navigator.share({ files: [file], text: share });
+              } catch (err) {
+                if ((err as Error)?.name === "AbortError") return;
+                window.open(`https://x.com/intent/post?text=${encodeURIComponent(share)}`, "_blank", "noopener,noreferrer");
+              }
+            }}
           >
             Xでシェア
           </a>
