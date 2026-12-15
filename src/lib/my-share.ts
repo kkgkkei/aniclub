@@ -1,27 +1,31 @@
-export const MY_SHARE_HEADER = "My scheduled events list👾";
+import { parseTweet } from "twitter-text";
+
+/** ASCII letters -> Unicode Mathematical Sans-Serif Bold (shown bold on X). */
+function toBoldSans(text: string) {
+  return Array.from(text, (ch) => {
+    const c = ch.charCodeAt(0);
+    if (c >= 65 && c <= 90) return String.fromCodePoint(0x1d5d4 + c - 65);
+    if (c >= 97 && c <= 122) return String.fromCodePoint(0x1d5ee + c - 97);
+    return ch;
+  }).join("");
+}
+
+export const MY_SHARE_HEADER = toBoldSans("My scheduled events list") + "👾";
 export const MY_SHARE_URL = "https://aniclub.vercel.app";
 const LIMIT = 280;
 
-/** X (twitter-text v3) weighted length: URLs count 23, code points in the "light" ranges 1, others 2. */
+/** X weighted length via the official twitter-text library (CJK 2, non-BMP bold letters 2, emoji 2, URLs 23). */
 export function xWeightedLength(text: string) {
-  const urls = text.match(/https?:\/\/[^\s]+/g) ?? [];
-  const rest = text.replace(/https?:\/\/[^\s]+/g, "");
-  let weight = urls.length * 23;
-  for (const ch of rest) {
-    const cp = ch.codePointAt(0)!;
-    const light =
-      cp <= 4351 || (cp >= 8192 && cp <= 8205) || (cp >= 8208 && cp <= 8223) || (cp >= 8242 && cp <= 8247);
-    weight += light ? 1 : 2;
-  }
-  return weight;
+  return parseTweet(text).weightedLength;
 }
 
 export type MyShareEvent = { title: string; date: string; venue: string; tags?: string[] };
 
-function eventLine(event: MyShareEvent, title = event.title.trim()) {
+/** Two lines per event: "📅m/d title" and, if a venue is listed, "📍venue" (📍 instead of @ so X doesn't make mentions). */
+function eventLines(event: MyShareEvent, title = event.title.trim()) {
   const [, m, d] = event.date.split("-").map(Number);
   const venue = event.venue.trim();
-  return `📅${m}/${d} ${title}` + (venue ? ` @${venue}` : "");
+  return [`📅${m}/${d} ${title}`, ...(venue ? [`📍${venue}`] : [])];
 }
 
 /** Tags of the included events, deduped, in order of appearance, then #アニクラちゃん (never duplicated). */
@@ -68,7 +72,7 @@ export function myListShareText(events: MyShareEvent[]) {
   if (!events.length) return "";
   for (let count = events.length; count >= 1; count--) {
     const included = events.slice(0, count);
-    const text = withTagsTrimmed(included.map((e) => eventLine(e)), events.length - count, eventTags(included));
+    const text = withTagsTrimmed(included.flatMap((e) => eventLines(e)), events.length - count, eventTags(included));
     if (text) return text;
   }
   // Even the first event alone (no event tags) is too long: shorten its title.
@@ -77,10 +81,10 @@ export function myListShareText(events: MyShareEvent[]) {
   const chars = Array.from(first.title.trim());
   for (let keep = chars.length - 1; keep >= 0; keep--) {
     const title = keep ? chars.slice(0, keep).join("").trimEnd() + "…" : "…";
-    const text = compose([eventLine(first, title)], omitted, []);
+    const text = compose(eventLines(first, title), omitted, []);
     if (xWeightedLength(text) <= LIMIT) return text;
   }
-  return compose([eventLine(first, "…")], omitted, []);
+  return compose(eventLines(first, "…"), omitted, []);
 }
 
 export const MY_SHARE_MAX_FLYERS = 20;
