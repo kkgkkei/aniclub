@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { EventCard } from "@/components/event-card";
 import { useRsvp } from "@/components/rsvp-provider";
-import { todayJst } from "@/lib/format";
+import { eventEnded } from "@/lib/format";
 import type { EventRecord } from "@/lib/types";
 
 type Tab = "going" | "interested";
@@ -13,18 +13,22 @@ type Tab = "going" | "interested";
 export function MyList({ events }: { events: EventRecord[] }) {
   const rsvp = useRsvp();
   const [tab, setTab] = useState<Tab>("going");
-  const [showPast, setShowPast] = useState(false);
-  const today = todayJst();
+  const [showPastCheck, setShowPastCheck] = useState(false);
   const pick = (status: Tab) =>
     events
       .filter((event) => rsvp.mine[event.id]?.status === status)
       .sort((a, b) => a.date.localeCompare(b.date) || a.openTime.localeCompare(b.openTime));
-  const going = pick("going");
-  const interested = pick("interested");
+  // Ended events the visitor JOINed become ARCHIVE (newest first). Existing past JOINs appear automatically.
+  const archive = pick("going")
+    .filter((event) => eventEnded(event))
+    .reverse();
+  const going = pick("going").filter((event) => !eventEnded(event));
+  const interestedAll = pick("interested");
+  const interested = interestedAll.filter((event) => !eventEnded(event));
+  const pastCheck = interestedAll.filter((event) => eventEnded(event)).reverse();
   const list = tab === "going" ? going : interested;
-  const upcoming = list.filter((event) => event.date >= today);
-  const past = list.filter((event) => event.date < today).reverse();
-  const total = going.length + interested.length;
+  const upcoming = list;
+  const total = going.length + interested.length + archive.length + pastCheck.length;
 
   return (
     <main id="main" className="mx-auto max-w-5xl px-4 pb-8 pt-4">
@@ -70,7 +74,7 @@ export function MyList({ events }: { events: EventRecord[] }) {
           </Link>
         </div>
       ) : list.length === 0 ? (
-        <p className="mt-6 text-sm text-[#d5d0e0]">{tab === "going" ? "JOIN したイベントはまだありません。" : "CHECK したイベントはまだありません。"}</p>
+        <p className="mt-6 text-sm text-[#d5d0e0]">{tab === "going" ? "これからの JOIN はありません。" : "これからの CHECK はありません。"}</p>
       ) : (
         <>
           {upcoming.length ? (
@@ -82,22 +86,43 @@ export function MyList({ events }: { events: EventRecord[] }) {
           ) : (
             <p className="mt-6 text-sm text-[#d5d0e0]">これからのイベントはありません。</p>
           )}
-          {past.length ? (
-            <div className="mt-6">
-              <button type="button" className="chip !min-h-10 text-sm" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
-                過去のイベント {past.length}件 {showPast ? "▲" : "▼"}
-              </button>
-              {showPast ? (
-                <div className="mt-3 grid grid-cols-2 gap-3 opacity-80 sm:grid-cols-3 lg:grid-cols-4">
-                  {past.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
         </>
       )}
+
+      {rsvp.ready && archive.length ? (
+        <section className="mt-8" aria-label="ARCHIVE">
+          <h2 className="font-display flex items-baseline gap-2 text-2xl">
+            ARCHIVE
+            <span className="font-num text-xs text-[#d5d0e0]">{archive.length}件</span>
+          </h2>
+          <p className="mt-1 text-xs text-[#d5d0e0]">終わったイベントで JOIN していたものです。新しい順。</p>
+          <div className="mt-3 grid grid-cols-2 gap-3 opacity-90 sm:grid-cols-3 lg:grid-cols-4">
+            {archive.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {rsvp.ready && pastCheck.length ? (
+        <div className="mt-6">
+          <button
+            type="button"
+            className="text-xs text-[#d5d0e0] underline decoration-white/20 underline-offset-4"
+            aria-expanded={showPastCheck}
+            onClick={() => setShowPastCheck((v) => !v)}
+          >
+            終わったイベントの CHECK {pastCheck.length}件 {showPastCheck ? "▲" : "▼"}
+          </button>
+          {showPastCheck ? (
+            <div className="mt-3 grid grid-cols-2 gap-3 opacity-70 sm:grid-cols-3 lg:grid-cols-4">
+              {pastCheck.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </main>
   );
 }

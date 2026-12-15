@@ -9,7 +9,7 @@ type Profile = { nickname: string; xHandle: string };
 type AuthUser = { name: string; username: string; image: string };
 type Auth = { ready: boolean; enabled: boolean; user: AuthUser | null };
 
-type Sheet = { eventId: string; status: RsvpStatus } | null;
+type Sheet = { eventId: string; status: RsvpStatus; archive?: boolean } | null;
 
 type RsvpContextValue = {
   ready: boolean;
@@ -20,7 +20,7 @@ type RsvpContextValue = {
   counts: Record<string, Counts>;
   attendees: Record<string, Attendee[]>;
   pendingId: string | null;
-  act: (eventId: string, status: RsvpStatus) => void;
+  act: (eventId: string, status: RsvpStatus, archive?: boolean) => void;
   cancel: (eventId: string) => void;
   editProfile: (eventId: string, status: RsvpStatus) => void;
 };
@@ -159,14 +159,14 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  function openSheet(eventId: string, status: RsvpStatus) {
+  function openSheet(eventId: string, status: RsvpStatus, archive = false) {
     setNick(profile?.nickname ?? "");
     setHandle(profile?.xHandle ? `@${profile.xHandle}` : "");
     setSheetError("");
-    setSheet({ eventId, status });
+    setSheet({ eventId, status, archive });
   }
 
-  async function send(eventId: string, status: RsvpStatus, nextProfile: Profile) {
+  async function send(eventId: string, status: RsvpStatus, nextProfile: Profile, archive = false) {
     setPendingId(eventId);
     setToast("");
     if (previewMode) {
@@ -177,7 +177,7 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       setMine(stored.mine);
       setCounts(stored.counts);
       setAttendees(stored.attendees);
-      setToast(status === "going" ? "JOIN しました" : "CHECK しました");
+      setToast(archive ? "ARCHIVE に追加しました" : status === "going" ? "JOIN しました" : "CHECK しました");
       setSheet(null);
       setPendingId(null);
       return;
@@ -211,7 +211,7 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       }));
       if (data.counts) setCounts((current) => ({ ...current, [eventId]: data.counts }));
       if (data.attendees) setAttendees((current) => ({ ...current, [eventId]: data.attendees }));
-      setToast(status === "going" ? "JOIN しました" : "CHECK しました");
+      setToast(archive ? "ARCHIVE に追加しました" : status === "going" ? "JOIN しました" : "CHECK しました");
       setSheet(null);
     } catch (error) {
       const message = error instanceof Error ? error.message : "送信できませんでした。";
@@ -233,13 +233,13 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       counts,
       attendees,
       pendingId,
-      act(eventId, status) {
+      act(eventId, status, archive = false) {
         if (auth.user) {
-          void send(eventId, status, { nickname: auth.user.name, xHandle: auth.user.username });
+          void send(eventId, status, { nickname: auth.user.name, xHandle: auth.user.username }, archive);
           return;
         }
         if (!profile?.nickname) {
-          openSheet(eventId, status);
+          openSheet(eventId, status, archive);
           return;
         }
         void send(eventId, status, profile);
@@ -318,11 +318,11 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
               const nextProfile = { nickname, xHandle: handle.trim().replace(/^@/, "") };
               localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
               setProfile(nextProfile);
-              void send(sheet.eventId, sheet.status, nextProfile);
+              void send(sheet.eventId, sheet.status, nextProfile, sheet.archive);
             }}
           >
             <p className="font-display text-2xl">
-              {sheet.status === "going" ? "JOIN" : "CHECK"}
+              {sheet.archive ? "ARCHIVE" : sheet.status === "going" ? "JOIN" : "CHECK"}
             </p>
             <p className="mt-1 text-sm text-[#d5d0e0]">ニックネームだけ。ログインは不要です。</p>
             {auth.enabled ? (

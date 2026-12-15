@@ -10,7 +10,7 @@ import { PostCard } from "@/components/post-card";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
 import { EventRelatedGoods, goodsSectionForEvent } from "@/components/related-goods";
-import { formatTimeRange, googleCalendarUrl, shareText, todayJst } from "@/lib/format";
+import { eventEnded, formatTimeRange, googleCalendarUrl, shareText } from "@/lib/format";
 import { isPreviewBuild, withBase } from "@/lib/paths";
 import type { AffiliateItem, Attendee, EventRecord, Settings } from "@/lib/types";
 
@@ -30,7 +30,7 @@ export function EventView({
   const rsvp = useRsvp();
   const attendees = rsvp.attendees[event.id] ?? initialAttendees;
   const goodsSection = goodsSectionForEvent(event);
-  const ended = event.date < todayJst();
+  const ended = eventEnded(event);
   const share = shareText({
     title: event.title,
     date: event.date,
@@ -100,7 +100,7 @@ export function EventView({
 
         <div className="mt-6 rounded-[24px] border border-white/10 bg-[#14121c] p-4">
           <h1 className="font-display text-2xl leading-snug sm:text-3xl">{event.title}</h1>
-        <h2 className="font-display mt-5 text-xl">参加表明</h2>
+        <h2 className="font-display mt-5 text-xl">{ended ? "ARCHIVE" : "参加表明"}</h2>
           {isPreviewBuild() ? (
             <p className="mt-2 text-sm text-[#ffe9a0]">プレビュー版：参加表明はこの端末にだけ保存されます</p>
           ) : null}
@@ -108,9 +108,10 @@ export function EventView({
             <RsvpButtons
               eventId={event.id}
               initial={{ going: event.goingCount, interested: event.interestedCount }}
+              ended={ended}
             />
           </div>
-          <AttendeeGroups attendees={attendees} />
+          <AttendeeGroups attendees={attendees} ended={ended} />
         </div>
 
         {event.description ? <p className="mt-6 whitespace-pre-wrap leading-relaxed text-[#f7f4ef]">{event.description}</p> : null}

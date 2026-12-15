@@ -9,6 +9,7 @@ import { useRsvp } from "@/components/rsvp-provider";
 import {
   addMonths,
   cn,
+  eventEnded,
   formatMonthTitle,
   monthKey,
   monthMatrix,
@@ -35,22 +36,15 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
   const regionParam = params.get("region") ?? "";
   // First visit shows 関東. "all" (すべて) is kept in the URL so it survives reloads.
   const region = regionParam === "all" ? "" : isRegion(regionParam) ? regionParam : DEFAULT_REGION;
-  const showPast = params.get("past") === "1";
   const area = params.get("area") ?? "";
   const tag = params.get("tag") ?? "";
   const dj = params.get("dj") ?? "";
   const mineOnly = params.get("mine") === "1";
   const { mine } = useRsvp();
   const key = monthKey(month.year, month.month);
-  // Past events are hidden from the default list; browsing a past month or the toggle shows them.
-  const includePast = showPast || key < today.slice(0, 7);
-  const upcoming = useMemo(
-    () => {
-      const now = todayJst();
-      return includePast ? events : events.filter((event) => event.date >= now);
-    },
-    [events, includePast],
-  );
+  // Past events never appear in the overall list; they show only when a specific past date is tapped.
+  const daySelected = selectedDay.startsWith(key) && /^\d{4}-\d{2}-\d{2}$/.test(selectedDay);
+  const upcoming = useMemo(() => events.filter((event) => !eventEnded(event)), [events]);
 
   const regionCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -90,14 +84,29 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
     });
   }, [area, dj, upcoming, region, tag, mineOnly, mine]);
 
+  // Calendar dots count every event on the day (past days included), with the same filters.
+  const filteredAll = useMemo(() => {
+    const query = norm(dj);
+    return events.filter((event) => {
+      if (region && !mineOnly && eventRegion(event) !== region) return false;
+      if (area && event.area !== area) return false;
+      if (tag && !event.tags.includes(tag)) return false;
+      if (query && !event.djs.some((name) => norm(name).includes(query))) return false;
+      if (mineOnly && !mine[event.id]) return false;
+      return true;
+    });
+  }, [area, dj, events, region, tag, mineOnly, mine]);
   const inMonth = filtered.filter((event) => event.date.startsWith(key));
-  const visible = selectedDay.startsWith(key)
-    ? inMonth.filter((event) => event.date === selectedDay)
+  const visible = daySelected
+    ? filteredAll.filter((event) => event.date === selectedDay)
     : inMonth;
+  const pastDay = daySelected && selectedDay < today;
   const counts = new Map<string, number>();
-  for (const event of inMonth) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
+  for (const event of filteredAll) {
+    if (event.date.startsWith(key)) counts.set(event.date, (counts.get(event.date) ?? 0) + 1);
+  }
   const cells = monthMatrix(month.year, month.month);
-  const filtersOn = Boolean(area || tag || dj || region || showPast || mineOnly);
+  const filtersOn = Boolean(area || tag || dj || region || mineOnly);
 
   function push(next: Record<string, string | null>) {
     const query = new URLSearchParams(params.toString());
@@ -194,14 +203,6 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
           >
             JOIN/CHECKのみ
           </button>
-          <button
-            type="button"
-            className={cn("chip !min-h-10 text-sm", showPast && "on-tag")}
-            aria-pressed={showPast}
-            onClick={() => push({ past: showPast ? null : "1" })}
-          >
-            過去も表示
-          </button>
         </div>
 
 
@@ -257,9 +258,9 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
       <section className="mt-4" aria-label="イベント">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="font-display text-2xl">
-            {selectedDay.startsWith(key) ? "この日のフライヤー" : "フライヤー"}
+            {daySelected ? (pastDay ? "この日のフライヤー（過去）" : "この日のフライヤー") : "フライヤー"}
           </h2>
-          {selectedDay.startsWith(key) ? (
+          {daySelected ? (
             <button type="button" className="min-h-11 text-sm text-[#b8fff8] underline decoration-white/20 underline-offset-4" onClick={() => push({ day: null })}>
               月全体を見る
             </button>
@@ -268,12 +269,14 @@ export function CalendarApp({ events, amazonTag = "" }: { events: EventRecord[];
         {visible.length === 0 ? (
           <div className="rounded-[28px] border border-dashed border-white/15 px-5 py-12 text-center">
             <p className="font-display text-2xl">この条件の夜は、まだ静かです</p>
-            <p className="mt-2 text-sm text-[#d5d0e0]">月を変えるか、絞り込みを外してください。</p>
+            <p className="mt-2 text-sm text-[#d5d0e0]">
+              {daySelected ? "月を変えるか、絞り込みを外してください。" : "過去のイベントは、カレンダーの日付をタップすると見られます。"}
+            </p>
             {filtersOn || selectedDay ? (
               <button
                 type="button"
                 className="btn btn-line mt-5"
-                onClick={() => push({ region: "all", area: null, tag: null, dj: null, day: null, past: null, mine: null })}
+                onClick={() => push({ region: "all", area: null, tag: null, dj: null, day: null, mine: null })}
               >
                 条件をクリア
               </button>

@@ -5,7 +5,7 @@ import { FlyerThumb } from "@/components/flyer";
 import { AvatarStack } from "@/components/avatar";
 import { RsvpButtons } from "@/components/rsvp-buttons";
 import { useRsvp } from "@/components/rsvp-provider";
-import { formatDayHeading, formatTimeRange, todayJst } from "@/lib/format";
+import { eventEnded, formatDayHeading, formatTimeRange } from "@/lib/format";
 import { eventRegion } from "@/lib/regions";
 import type { EventRecord } from "@/lib/types";
 
@@ -16,7 +16,7 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
     ? [...live.filter((a) => a.status === "going"), ...live.filter((a) => a.status === "interested")].slice(0, 4)
     : (event.faces ?? []);
   const counts = rsvp.counts[event.id] ?? { going: event.goingCount, interested: event.interestedCount };
-  const ended = event.date < todayJst();
+  const ended = eventEnded(event);
   const place = event.venue || event.area;
   const region = eventRegion(event);
   return (
@@ -63,6 +63,7 @@ export function EventCard({ event, eager = false }: { event: EventRecord; eager?
             compact
             eventId={event.id}
             initial={{ going: event.goingCount, interested: event.interestedCount }}
+            ended={ended}
           />
         </div>
       </div>

@@ -11,13 +11,14 @@ const GROUPS: { status: RsvpStatus; label: string; tone: string }[] = [
 ];
 const VISIBLE = 14;
 
-export function AttendeeGroups({ attendees }: { attendees: Attendee[] }) {
+export function AttendeeGroups({ attendees, ended = false }: { attendees: Attendee[]; ended?: boolean }) {
   if (!attendees.length) {
-    return <p className="mt-4 text-sm text-[#d5d0e0]">まだ参加表明はありません。最初の一人になりませんか。</p>;
+    return <p className="mt-4 text-sm text-[#d5d0e0]">{ended ? "まだ ARCHIVE はありません。" : "まだ参加表明はありません。最初の一人になりませんか。"}</p>;
   }
   return (
     <div className="mt-5 space-y-5">
-      {GROUPS.map((group) => {
+      {GROUPS.map((base) => {
+        const group = ended && base.status === "going" ? { ...base, label: "ARCHIVE" } : base;
         const people = attendees.filter((person) => person.status === group.status);
         if (!people.length) return null;
         return <Group key={group.status} group={group} people={people} />;

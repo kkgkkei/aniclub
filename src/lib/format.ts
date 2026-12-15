@@ -53,6 +53,36 @@ export function eventSpan(date: string, open: string, close: string) {
   return { allDay: false as const, start, end };
 }
 
+/** Current JST clock "HH:MM". */
+export function nowTimeJst(now = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tokyo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
+/**
+ * Whether an event is over (JST). Events on an earlier date are past.
+ * Today's events end at their end time when one is listed (overnight end times such as 29:00 count);
+ * without an end time an event stays current until the day is over.
+ */
+export function eventEnded(
+  event: { date: string; openTime: string; closeTime: string },
+  today = todayJst(),
+  nowTime = nowTimeJst(),
+) {
+  if (event.date > today) return false;
+  if (event.closeTime) {
+    const span = eventSpan(event.date, event.openTime, event.closeTime);
+    if (!span.allDay && span.end) {
+      return span.end.date < today || (span.end.date === today && span.end.time <= nowTime);
+    }
+  }
+  return event.date < today;
+}
+
 export function placeLabel(venue: string, area: string) {
   if (venue && area && !venue.includes(area)) return `${venue}（${area}）`;
   return venue || area;
