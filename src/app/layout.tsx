@@ -25,11 +25,11 @@ export const metadata: Metadata = {
     template: "%s｜animeclubch_",
   },
   description:
-    "アニソン・ボカロ・VTuber系クラブイベントのカレンダー animeclubch_。X の告知をもとに、実在のイベントだけを日付順に掲載しています。",
+    "アニソン・ボカロ・VTuber系クラブイベントのスケジュール animeclubch_。X の告知をもとに、実在のイベントだけを日付順に掲載しています。",
   openGraph: {
     title: "animeclubch_",
     siteName: "animeclubch_",
-    description: "アニソン・ボカロ・VTuber系クラブイベントのカレンダー。X の告知をもとに掲載。",
+    description: "アニソン・ボカロ・VTuber系クラブイベントのスケジュール。X の告知をもとに掲載。",
     locale: "ja_JP",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "animeclubch_" }],
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "animeclubch_",
-    description: "アニソン・ボカロ・VTuber系クラブイベントのカレンダー。",
+    description: "アニソン・ボカロ・VTuber系クラブイベントのスケジュール。",
     images: ["/og.png"],
   },
 };
@@ -77,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </span>
                 </span>
                 <span className="font-num hidden text-[10px] tracking-[0.18em] text-[#b8fff8] sm:inline">
-                  {"// anison club calendar"}
+                  {"// anison club schedule"}
                 </span>
               </Link>
               <div className="flex items-center gap-2">

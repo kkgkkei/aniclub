@@ -59,7 +59,7 @@ export function EventView({
       <FlyerFull title={event.title} date={event.date} area={event.area} flyerUrl={event.flyerUrl} ended={ended} />
       <div className="relative z-10 mx-auto -mt-6 max-w-3xl rounded-t-[28px] bg-[#0c0b10] px-4 pt-5">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-[#b8fff8]">
-          ← カレンダーへ
+          ← スケジュールへ
         </Link>
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-4">

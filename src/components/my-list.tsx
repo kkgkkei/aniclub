@@ -45,7 +45,7 @@ export function MyList({ events }: { events: EventRecord[] }) {
           <span className="font-num ml-2 text-xs tracking-[0.18em] text-[#b8fff8]">JOIN / CHECK / ARCHIVE</span>
         </h1>
         <Link href="/" className="text-sm text-[#b8fff8] underline decoration-white/20 underline-offset-4">
-          カレンダーへ
+          スケジュールへ
         </Link>
       </div>
       <p className="mt-1 text-xs text-[#d5d0e0]">

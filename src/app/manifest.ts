@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "animeclubch_",
     short_name: "animeclubch_",
-    description: "アニソン・ボカロ・VTuber系クラブイベントのカレンダー",
+    description: "アニソン・ボカロ・VTuber系クラブイベントのスケジュール",
     lang: "ja",
     start_url: withBase("/"),
     scope: withBase("/"),
