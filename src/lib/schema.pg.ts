@@ -63,3 +63,20 @@ export const rateLimits = pgTable("rate_limits", {
   hits: integer("hits").notNull(),
   resetAt: bigint("reset_at", { mode: "number" }).notNull(),
 });
+
+export const comments = pgTable(
+  "comments",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id").notNull(),
+    authorToken: text("author_token").notNull(),
+    nickname: text("nickname").notNull(),
+    xHandle: text("x_handle").notNull().default(""),
+    avatarUrl: text("avatar_url").notNull().default(""),
+    verified: integer("verified").notNull().default(0),
+    body: text("body").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [uniqueIndex("comments_event_author").on(table.eventId, table.authorToken)],
+);

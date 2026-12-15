@@ -142,7 +142,15 @@ export function MyList({ events }: { events: EventRecord[] }) {
             <p className="text-xs text-[#d5d0e0]">終わったイベントで JOIN していたものです。新しい順。</p>
             <div className="mt-3 grid grid-cols-2 gap-3 opacity-90 sm:grid-cols-3 lg:grid-cols-4">
               {archive.map((event, index) => (
-                <EventCard key={event.id} event={event} eager={index < 2} />
+                <div key={event.id}>
+                  <EventCard event={event} eager={index < 2} />
+                  <Link
+                    href={"/events/" + event.id + "#kansou"}
+                    className="mt-1.5 flex min-h-9 items-center justify-center rounded-xl border border-white/15 text-xs text-[#b8fff8]"
+                  >
+                    感想を書く
+                  </Link>
+                </div>
               ))}
             </div>
           </section>

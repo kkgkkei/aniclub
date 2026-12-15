@@ -9,6 +9,7 @@ import { AttendeeGroups } from "@/components/attendees";
 import { withSuggestedItems } from "@/lib/affiliate-suggest";
 import { PostCard } from "@/components/post-card";
 import { RsvpButtons } from "@/components/rsvp-buttons";
+import { EventComments } from "@/components/event-comments";
 import { useRsvp } from "@/components/rsvp-provider";
 import { EventRelatedGoods, goodsSectionForEvent } from "@/components/related-goods";
 import { eventEnded, formatTimeRange, googleCalendarUrl, shareText } from "@/lib/format";
@@ -114,6 +115,8 @@ export function EventView({
           </div>
           <AttendeeGroups attendees={attendees} ended={ended} />
         </div>
+
+        <EventComments eventId={event.id} ended={ended} />
 
         {event.description ? <p className="mt-6 whitespace-pre-wrap leading-relaxed text-[#f7f4ef]">{event.description}</p> : null}
 

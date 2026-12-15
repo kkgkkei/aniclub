@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { AffiliateDraft, AffiliateItem, EventRecord, Settings } from "@/lib/types";
 import { AdminSubmissions } from "@/components/admin-submissions";
+import { AdminComments } from "@/components/admin-comments";
 import type { Submission } from "@/lib/submissions";
 
 type Draft = {
@@ -273,6 +274,8 @@ export function AdminConsole({
       </section>
 
       <AdminSubmissions submissions={submissions} />
+
+      <AdminComments />
 
       <div className="mt-6 flex items-center justify-between">
         <h2 className="font-display text-2xl">イベント</h2>
