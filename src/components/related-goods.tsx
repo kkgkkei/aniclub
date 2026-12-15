@@ -1,5 +1,6 @@
 import { withAmazonTag } from "@/lib/amazon";
 import goods from "@/lib/related-goods.json";
+import { RotatingList } from "@/components/rotating-list";
 
 type Category = {
   id: string;
@@ -35,9 +36,9 @@ function md(date?: string) {
 function ProductRow({ section, amazonTag, compact }: { section: GoodsSection; amazonTag: string; compact?: boolean }) {
   const today = goods.checkedAt;
   return (
-    <ul
+    <RotatingList
       className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
-      aria-label={section.title + "（横にスクロール）"}
+      label={section.title + "（横にスクロール）"}
     >
       {section.items.map((item) => (
         <li key={section.id + item.title + item.artist} className={(compact ? "w-[6.4rem]" : "w-[7.4rem]") + " shrink-0 snap-start"}>
@@ -73,7 +74,7 @@ function ProductRow({ section, amazonTag, compact }: { section: GoodsSection; am
           </a>
         </li>
       ))}
-    </ul>
+    </RotatingList>
   );
 }
 
