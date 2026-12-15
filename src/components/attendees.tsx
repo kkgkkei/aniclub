@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { xProfileUrl } from "@/lib/format";
+import { isHiddenHandle } from "@/lib/hidden-handle";
 import type { Attendee, RsvpStatus } from "@/lib/types";
 
 const GROUPS: { status: RsvpStatus; label: string; tone: string }[] = [
@@ -45,7 +46,7 @@ function Group({ group, people }: { group: (typeof GROUPS)[number]; people: Atte
           <li key={entry.nickname + entry.createdAt + index} className="-ml-3">
             <button
               type="button"
-              title={entry.nickname + (entry.xHandle ? " @" + entry.xHandle : "")}
+              title={entry.nickname + (entry.xHandle && !isHiddenHandle(entry.xHandle) ? " @" + entry.xHandle : "")}
               aria-label={entry.nickname}
               aria-pressed={picked === index}
               onClick={() => setPicked(picked === index ? null : index)}
@@ -80,7 +81,7 @@ function Group({ group, people }: { group: (typeof GROUPS)[number]; people: Atte
               target="_blank"
               rel="noopener noreferrer"
             >
-              @{person.xHandle} ↗
+              {isHiddenHandle(person.xHandle) ? "Xで見る ↗" : "@" + person.xHandle + " ↗"}
             </a>
           ) : (
             <span className="text-xs text-[#d5d0e0]">X ID 未登録</span>

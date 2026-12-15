@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { hideOperatorInUrl } from "@/lib/hidden-handle";
 import { FlyerFull } from "@/components/flyer";
 import { eventRegion } from "@/lib/regions";
 import { AffiliateCards, HtmlAds, PromoBanner } from "@/components/promo";
@@ -169,7 +170,7 @@ export function EventView({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {event.sourceUrl.replace(/^https:\/\//, "")}
+                  {hideOperatorInUrl(event.sourceUrl.replace(/^https:\/\//, ""))}
                 </a>
               </>
             )}

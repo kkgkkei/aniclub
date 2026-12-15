@@ -32,13 +32,13 @@ export const metadata: Metadata = {
     description: "アニソン・ボカロ・VTuber系クラブイベントのスケジュール。X の告知をもとに掲載。",
     locale: "ja_JP",
     type: "website",
-    images: [{ url: "/og.png?v=2", width: 1200, height: 630, alt: "animeclubch_" }],
+    images: [{ url: "/og.png?v=3", width: 1200, height: 630, alt: "animeclubch_" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "animeclubch_",
     description: "アニソン・ボカロ・VTuber系クラブイベントのスケジュール。",
-    images: ["/og.png?v=2"],
+    images: ["/og.png?v=3"],
   },
 };
 

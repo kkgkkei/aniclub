@@ -1,4 +1,5 @@
 import { eventSpan, placeLabel } from "./format";
+import { hideOperatorInUrl } from "./hidden-handle";
 import type { EventRecord } from "./types";
 
 function escapeText(value: string) {
@@ -71,7 +72,7 @@ export function buildIcs(events: EventRecord[], siteUrl: string) {
     const description = [
       event.description,
       event.price,
-      event.sourceUrl ? `出典: ${event.sourceUrl}` : "",
+      event.sourceUrl ? `出典: ${hideOperatorInUrl(event.sourceUrl)}` : "",
       event.djs.length ? `DJ: ${event.djs.join(" / ")}` : "",
       event.tags.length ? event.tags.join(" / ") : "",
       page,

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { isHiddenHandle } from "@/lib/hidden-handle";
 import { useState } from "react";
 
 type Parsed = {
@@ -181,7 +182,7 @@ export function SubmitForm() {
           <h2 className="font-display text-2xl">内容を確認</h2>
           {read.post?.text ? (
             <details className="text-sm text-[#d5d0e0]">
-              <summary className="cursor-pointer">読み取ったポスト{read.post.authorHandle ? "（@" + read.post.authorHandle + "）" : ""}</summary>
+              <summary className="cursor-pointer">読み取ったポスト{read.post.authorHandle && !isHiddenHandle(read.post.authorHandle) ? "（@" + read.post.authorHandle + "）" : ""}</summary>
               <p className="mt-2 whitespace-pre-wrap break-words">{read.post.text}</p>
             </details>
           ) : null}

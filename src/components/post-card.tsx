@@ -1,5 +1,6 @@
 "use client";
 
+import { isHiddenHandle, hideOperatorInUrl } from "@/lib/hidden-handle";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import type { PostContent } from "@/lib/types";
@@ -40,7 +41,7 @@ function linkify(text: string) {
         rel="noopener noreferrer"
         className="break-all text-[#6ff6ea] underline decoration-white/20 underline-offset-2"
       >
-        {token.startsWith("http") ? token.replace(/^https?:\/\/(www\.)?/, "") : token}
+        {token.startsWith("http") ? hideOperatorInUrl(token.replace(/^https?:\/\/(www\.)?/, "")) : token}
       </a>,
     );
     last = at + token.length;
@@ -48,6 +49,7 @@ function linkify(text: string) {
   if (last < text.length) nodes.push(text.slice(last));
   return nodes;
 }
+
 
 export function PostCard({ post, sourceUrl }: { post: PostContent; sourceUrl: string }) {
   const posted = formatPosted(post.createdAt);
@@ -63,7 +65,9 @@ export function PostCard({ post, sourceUrl }: { post: PostContent; sourceUrl: st
         </a>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-bold">{post.authorName || post.authorHandle}</p>
-          {post.authorHandle ? <p className="font-num truncate text-sm text-[#d5d0e0]">@{post.authorHandle}</p> : null}
+          {post.authorHandle && !isHiddenHandle(post.authorHandle) ? (
+          <p className="font-num truncate text-sm text-[#d5d0e0]">@{post.authorHandle}</p>
+        ) : null}
         </div>
         <span className="font-display text-xl text-[#f7f4ef]" aria-hidden>
           𝕏
