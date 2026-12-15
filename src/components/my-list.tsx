@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EventCard } from "@/components/event-card";
 import { useRsvp } from "@/components/rsvp-provider";
 import { eventEnded } from "@/lib/format";
+import { myListShareText } from "@/lib/my-share";
 import type { EventRecord } from "@/lib/types";
 
 type Status = "going" | "interested";
@@ -35,6 +36,9 @@ export function MyList({ events }: { events: EventRecord[] }) {
   const pastCheck = interestedAll.filter((event) => eventEnded(event)).reverse();
   const list = tab === "archive" ? archive : tab === "going" ? going : interested;
   const counts: Record<Tab, number> = { going: going.length, interested: interested.length, archive: archive.length };
+  // SHARE: upcoming JOIN events (today JST or later, not ended), date/time order — same list as the JOIN tab.
+  const shareText = myListShareText(going);
+  const shareHref = "https://x.com/intent/post?text=" + encodeURIComponent(shareText);
   const total = going.length + interested.length + archive.length + pastCheck.length;
 
   return (
@@ -66,6 +70,38 @@ export function MyList({ events }: { events: EventRecord[] }) {
             <span className="font-num ml-1.5 text-xs opacity-80">{counts[item.id]}</span>
           </button>
         ))}
+      </div>
+
+      <div className="mt-2">
+        {rsvp.ready && going.length ? (
+          <a
+            className="btn btn-line w-full"
+            href={shareHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="これからの JOIN をXでシェア"
+            onClick={async (e) => {
+              // Phones: open the share sheet with the text (pick X there). Elsewhere, or if that fails, the X post link opens.
+              const phone =
+                /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+              if (!phone || typeof navigator.share !== "function") return;
+              e.preventDefault();
+              try {
+                await navigator.share({ text: shareText });
+              } catch (err) {
+                if ((err as Error)?.name === "AbortError") return;
+                window.open(shareHref, "_blank", "noopener,noreferrer");
+              }
+            }}
+          >
+            SHARE
+          </a>
+        ) : (
+          <button type="button" className="btn btn-line w-full" disabled>
+            SHARE
+          </button>
+        )}
       </div>
 
       {!rsvp.ready ? (
