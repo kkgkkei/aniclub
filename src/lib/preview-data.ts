@@ -36,7 +36,7 @@ export function previewItems(eventId?: string): AffiliateItem[] {
 
 export function previewSettings(): Settings {
   return {
-    amazonTag: "",
+    amazonTag: "sohganizer-22",
     a8Html: "",
     moshimoHtml: "",
     bannerTitle: "",

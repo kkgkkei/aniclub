@@ -132,7 +132,11 @@ export function shareText(input: {
   url: string;
 }) {
   const [, m, d] = input.date.split("-").map(Number);
-  const tags = [...input.tags.slice(0, 3).map((tag) => `#${tag}`), "#アニクラ"].join(" ");
+  const eventTags = input.tags
+    .slice(0, 3)
+    .map((tag) => tag.replace(/^[#＃]/, "").trim())
+    .filter((tag) => tag && tag !== "アニクラ" && tag !== "アニクラちゃん");
+  const tags = [...eventTags.map((tag) => `#${tag}`), "#アニクラちゃん"].join(" ");
   const place = placeLabel(input.venue, input.area);
   const when = input.openTime ? ` ${formatTimeRange(input.openTime, input.closeTime)}` : "";
   return [
