@@ -82,3 +82,59 @@ export function myListShareText(events: MyShareEvent[]) {
   }
   return compose([eventLine(first, "…")], omitted, []);
 }
+
+export const MY_SHARE_MAX_FLYERS = 20;
+const FLYER_TIMEOUT_MS = 8000;
+
+const flyerCache = new Map<string, Promise<File | null>>();
+
+async function fetchFlyer(url: string, index: number): Promise<File | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FLYER_TIMEOUT_MS);
+  try {
+    // Same approach as the event page share: direct CORS fetch (local /flyers and pbs.twimg.com both allow it).
+    const res = await fetch(url, { mode: "cors", signal: controller.signal });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (!blob.type.startsWith("image/")) return null;
+    const ext = blob.type.includes("png") ? "png" : blob.type.includes("webp") ? "webp" : blob.type.includes("gif") ? "gif" : "jpg";
+    return new File([blob], `flyer-${String(index + 1).padStart(2, "0")}.${ext}`, { type: blob.type });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function cachedFlyer(url: string, index: number) {
+  const key = index + " " + url;
+  let p = flyerCache.get(key);
+  if (!p) {
+    p = fetchFlyer(url, index).then((file) => {
+      if (!file) flyerCache.delete(key); // retry next time
+      return file;
+    });
+    flyerCache.set(key, p);
+  }
+  return p;
+}
+
+/** Flyer URLs of upcoming JOIN events (date order), skipping events without a flyer, max 20. */
+export function myShareFlyerUrls(events: { flyerUrl: string }[], withBase: (path: string) => string = (p) => p) {
+  return events
+    .map((event) => event.flyerUrl.trim())
+    .filter(Boolean)
+    .slice(0, MY_SHARE_MAX_FLYERS)
+    .map((url) => withBase(url));
+}
+
+/** Prefetch flyers so the share sheet can open right after the tap (keeps the user gesture on iOS). */
+export function prefetchMyShareFlyers(urls: string[]) {
+  urls.forEach((url, index) => void cachedFlyer(url, index));
+}
+
+/** Load flyer files in parallel (cached), keeping date order and dropping failed ones. */
+export async function loadMyShareFlyers(urls: string[]): Promise<File[]> {
+  const files = await Promise.all(urls.slice(0, MY_SHARE_MAX_FLYERS).map((url, index) => cachedFlyer(url, index)));
+  return files.filter((file): file is File => file !== null);
+}

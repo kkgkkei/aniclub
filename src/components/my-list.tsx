@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EventCard } from "@/components/event-card";
 import { useRsvp } from "@/components/rsvp-provider";
 import { eventEnded } from "@/lib/format";
-import { myListShareText } from "@/lib/my-share";
+import { loadMyShareFlyers, myListShareText, myShareFlyerUrls, prefetchMyShareFlyers } from "@/lib/my-share";
+import { withBase } from "@/lib/paths";
 import type { EventRecord } from "@/lib/types";
 
 type Status = "going" | "interested";
@@ -22,6 +23,7 @@ export function MyList({ events }: { events: EventRecord[] }) {
   const rsvp = useRsvp();
   const [tab, setTab] = useState<Tab>("going");
   const [showPastCheck, setShowPastCheck] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const pick = (status: Status) =>
     events
       .filter((event) => rsvp.mine[event.id]?.status === status)
@@ -39,6 +41,12 @@ export function MyList({ events }: { events: EventRecord[] }) {
   // SHARE: upcoming JOIN events (today JST or later, not ended), date/time order — same list as the JOIN tab.
   const shareText = myListShareText(going);
   const shareHref = "https://x.com/intent/post?text=" + encodeURIComponent(shareText);
+  // Flyer images for SHARE: all upcoming JOIN events in date order (including those counted in …ほかN件), max 20.
+  const flyerKey = myShareFlyerUrls(going, withBase).join("\n");
+  const flyerUrls = flyerKey ? flyerKey.split("\n") : [];
+  useEffect(() => {
+    if (flyerKey) prefetchMyShareFlyers(flyerKey.split("\n"));
+  }, [flyerKey]);
   const total = going.length + interested.length + archive.length + pastCheck.length;
 
   return (
@@ -81,12 +89,33 @@ export function MyList({ events }: { events: EventRecord[] }) {
             rel="noopener noreferrer"
             aria-label="これからの JOIN をXでシェア"
             onClick={async (e) => {
-              // Phones: open the share sheet with the text (pick X there). Elsewhere, or if that fails, the X post link opens.
+              // Phones: open the share sheet with the flyer images of the upcoming JOIN events (max 20).
+              // If files can't be shared, share the text only; if that fails, the X post link opens. PC: X post link.
               const phone =
                 /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
                 (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
               if (!phone || typeof navigator.share !== "function") return;
               e.preventDefault();
+              if (sharing) return;
+              let files: File[] = [];
+              if (flyerUrls.length && typeof navigator.canShare === "function") {
+                setSharing(true);
+                try {
+                  files = await loadMyShareFlyers(flyerUrls);
+                } finally {
+                  setSharing(false);
+                }
+              }
+              if (files.length) {
+                try {
+                  if (navigator.canShare({ files })) {
+                    await navigator.share({ text: shareText, files });
+                    return;
+                  }
+                } catch (err) {
+                  if ((err as Error)?.name === "AbortError") return;
+                }
+              }
               try {
                 await navigator.share({ text: shareText });
               } catch (err) {
@@ -94,8 +123,9 @@ export function MyList({ events }: { events: EventRecord[] }) {
                 window.open(shareHref, "_blank", "noopener,noreferrer");
               }
             }}
+            aria-busy={sharing}
           >
-            SHARE
+            {sharing ? "読み込み中…" : "SHARE"}
           </a>
         ) : (
           <button type="button" className="btn btn-line w-full" disabled>
