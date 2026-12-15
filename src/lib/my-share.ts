@@ -46,6 +46,7 @@ function eventTags(events: MyShareEvent[]) {
 function compose(lines: string[], omitted: number, tags: string[]) {
   return [
     MY_SHARE_HEADER,
+    "",
     ...lines,
     ...(omitted > 0 ? [`…ほか${omitted}件`] : []),
     [...tags.map((tag) => `#${tag}`), "#アニクラちゃん"].join(" "),
