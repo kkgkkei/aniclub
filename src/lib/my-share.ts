@@ -1,4 +1,4 @@
-import { parseTweet } from "twitter-text";
+import twitterText from "twitter-text";
 
 /** ASCII letters -> Unicode Mathematical Sans-Serif Bold (shown bold on X). */
 function toBoldSans(text: string) {
@@ -16,7 +16,7 @@ const LIMIT = 280;
 
 /** X weighted length via the official twitter-text library (CJK 2, non-BMP bold letters 2, emoji 2, URLs 23). */
 export function xWeightedLength(text: string) {
-  return parseTweet(text).weightedLength;
+  return twitterText.parseTweet(text).weightedLength;
 }
 
 export type MyShareEvent = { title: string; date: string; venue: string; tags?: string[] };
