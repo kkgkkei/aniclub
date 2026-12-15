@@ -136,8 +136,10 @@ export function shareText(input: {
   const place = placeLabel(input.venue, input.area);
   const when = input.openTime ? ` ${formatTimeRange(input.openTime, input.closeTime)}` : "";
   return [
-    `【animeclubch_】${input.title}`,
-    `${m}/${d}${when}${place ? `｜${place}` : ""}`,
+    `【animeclubch_】`,
+    input.title,
+    `${m}/${d}${when}`,
+    ...(place ? [place] : []),
     tags,
     input.url,
   ].join("\n");
