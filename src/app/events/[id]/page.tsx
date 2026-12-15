@@ -18,10 +18,14 @@ export async function generateMetadata({ params }: PageProps<"/events/[id]">): P
   const { id } = await params;
   const event = await getEvent(id);
   if (!event) return { title: "イベント" };
+  const description = `${formatDayHeading(event.date)} ${event.area} ${event.venue}`.replace(/\s+/g, " ").trim();
+  const fullTitle = `${event.title}｜animeclubch_`;
+  const images = event.flyerUrl ? [event.flyerUrl] : undefined;
   return {
     title: event.title,
-    description: `${formatDayHeading(event.date)} ${event.area} ${event.venue}`,
-    openGraph: event.flyerUrl ? { images: [event.flyerUrl] } : undefined,
+    description,
+    openGraph: { title: fullTitle, description, type: "article", ...(images ? { images } : {}) },
+    twitter: { card: "summary_large_image", title: fullTitle, description, ...(images ? { images } : {}) },
   };
 }
 
