@@ -67,7 +67,8 @@ export async function DELETE(request: Request) {
   const token = user ? userToken(user) : browserToken;
   const eventId = String(record.eventId ?? "");
   if (!token || !/^[A-Za-z0-9-]{1,80}$/.test(eventId)) return jsonError("入力を確認してください。", 400);
-  const saved = await deleteRsvp(eventId, token, browserToken);
+  // Signed out: cancel only this browser's guest RSVP, never the linked X account's RSVP.
+  const saved = await deleteRsvp(eventId, token, user ? browserToken : null);
   revalidateEventPages(eventId);
   return Response.json({ ok: true, ...saved });
 }

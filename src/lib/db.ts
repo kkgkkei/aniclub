@@ -672,16 +672,13 @@ export async function upsertRsvp(input: {
     .where(eq(ctx.s.events.id, input.eventId));
   if (!event[0]) return null;
   const tokens = [input.token];
-  let linked: { xUserId: string; xHandle: string } | null = null;
   if (input.browserToken) {
     if (input.signedIn && input.token.startsWith("x-")) {
       await linkBrowser(input.browserToken, input.token.slice(2), input.xHandle);
-    } else if (!input.signedIn) {
-      linked = await linkedXUser(input.browserToken);
-      if (linked) tokens.push("x-" + linked.xUserId);
     }
+    // Signed out: a guest RSVP is its own row; it does not change the linked X account's RSVP.
   }
-  const own = await findOwnRsvp(input.eventId, tokens, input.signedIn ? "" : input.xHandle || linked?.xHandle || "");
+  const own = await findOwnRsvp(input.eventId, tokens, input.signedIn ? "" : input.xHandle);
   if (own && own.browserToken !== input.token) {
     // Same person already has an RSVP under another token (e.g. X login before logout): update it.
     const verified = String(own.browserToken).startsWith("x-");

@@ -21,6 +21,7 @@ export async function GET(request: Request) {
     const moved = await mergeGuestRsvps(browserToken, user.id);
     for (const eventId of moved) revalidateEventPages(eventId);
   }
-  // Signed out: also show the RSVPs of the X account last used from this browser.
-  return Response.json({ rsvps: await listMine(token, user ? null : browserToken) });
+  // Signed out: only this browser's own guest RSVPs. The X account's RSVPs stay on the server
+  // and show again after logging back in.
+  return Response.json({ rsvps: await listMine(token) });
 }

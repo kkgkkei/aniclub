@@ -29,6 +29,21 @@ const RsvpContext = createContext<RsvpContextValue | null>(null);
 const TOKEN_KEY = "anikura.token";
 const PROFILE_KEY = "anikura.profile";
 const PREVIEW_KEY = "anikura.preview.rsvps";
+const XUSER_KEY = "anikura.xuser";
+
+/** Forget the guest profile if it is a copy of the X account's name/handle, keeping the browser's guest identity. */
+function clearAccountCache() {
+  try {
+    const account = (localStorage.getItem(XUSER_KEY) || "").toLowerCase();
+    const saved = localStorage.getItem(PROFILE_KEY);
+    if (saved && account) {
+      const parsed = JSON.parse(saved) as Profile;
+      if ((parsed.xHandle || "").replace(/^@/, "").toLowerCase() === account) localStorage.removeItem(PROFILE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 const previewMode = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1";
 
 function readPreview(): MineRsvp[] {
@@ -93,8 +108,8 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(TOKEN_KEY, token);
     }
     tokenRef.current = token;
-    const saved = localStorage.getItem(PROFILE_KEY);
     if (previewMode) {
+      const saved = localStorage.getItem(PROFILE_KEY);
       const profileJson = saved;
       queueMicrotask(() => {
         if (profileJson) {
@@ -122,13 +137,29 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
     }
     fetch("/api/auth/session")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { enabled?: boolean; user?: AuthUser | null } | null) =>
-        setAuth({ ready: true, enabled: Boolean(data?.enabled), user: data?.user ?? null }),
-      )
+      .then((data: { enabled?: boolean; user?: AuthUser | null } | null) => {
+        if (data?.user) {
+          try {
+            localStorage.setItem(XUSER_KEY, data.user.username);
+          } catch {
+            // ignore
+          }
+        } else if (data) {
+          // Session is gone (logged out or expired): drop anything cached from the account.
+          clearAccountCache();
+          setProfile((current) => {
+            const saved = localStorage.getItem(PROFILE_KEY);
+            return saved ? current : null;
+          });
+        }
+        setAuth({ ready: true, enabled: Boolean(data?.enabled), user: data?.user ?? null });
+      })
       .catch(() => setAuth({ ready: true, enabled: false, user: null }));
     fetch("/api/rsvp/mine", { headers: { "x-browser-token": token } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { rsvps?: MineRsvp[] } | null) => {
+        // Read now (not at mount): the session check may have cleared a profile copied from an X account.
+        const saved = localStorage.getItem(PROFILE_KEY);
         if (saved) {
           try {
             const parsed = JSON.parse(saved) as Profile;
@@ -227,7 +258,10 @@ export function RsvpProvider({ children }: { children: ReactNode }) {
       profile,
       auth,
       logout() {
-        void fetch("/api/auth/logout", { method: "POST" }).finally(() => window.location.reload());
+        void fetch("/api/auth/logout", { method: "POST" }).finally(() => {
+          clearAccountCache();
+          window.location.reload();
+        });
       },
       mine,
       counts,
