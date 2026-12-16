@@ -37,7 +37,7 @@ function ProductRow({ section, amazonTag, compact }: { section: GoodsSection; am
   const today = goods.checkedAt;
   return (
     <RotatingList
-      className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
+      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
       label={section.title + "（横にスクロール）"}
     >
       {section.items.map((item) => (
