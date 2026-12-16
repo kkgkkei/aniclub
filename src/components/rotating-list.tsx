@@ -11,6 +11,8 @@ export function RotatingList({ children, className, label }: { children: ReactNo
   const items = Children.toArray(children);
   const count = items.length;
   const [order, setOrder] = useState<number[]>(() => items.map((_, i) => i));
+  // Copies of the list after the first one (at least 1), enough that the row can scroll a whole set.
+  const [copies, setCopies] = useState(1);
   const ref = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,11 @@ export function RotatingList({ children, className, label }: { children: ReactNo
       const first = el.children[0] as HTMLElement | undefined;
       const dup = el.children[count] as HTMLElement | undefined;
       loopWidth = first && dup ? dup.offsetLeft - first.offsetLeft : 0;
+      // Need scrollWidth - clientWidth >= loopWidth, i.e. enough copies to fill the viewport plus one set.
+      if (loopWidth > 0) {
+        const needed = Math.max(1, Math.ceil((el.clientWidth + 1) / loopWidth));
+        if (needed > copies) queueMicrotask(() => setCopies(needed));
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -121,7 +128,7 @@ export function RotatingList({ children, className, label }: { children: ReactNo
       el.removeEventListener("focusout", onFocusOut);
       el.removeEventListener("wheel", onWheel);
     };
-  }, [count, order]);
+  }, [count, order, copies]);
 
   const hideFromKeyboard = (node: ReactNode): ReactNode => {
     if (!isValidElement(node)) return node;
@@ -135,16 +142,18 @@ export function RotatingList({ children, className, label }: { children: ReactNo
     <ul ref={ref} className={className} aria-label={label}>
       {order.map((i) => items[i])}
       {count > 1
-        ? order.map((i) => {
-            const item = items[i];
-            if (!isValidElement(item)) return item;
-            const el = item as React.ReactElement<{ children?: ReactNode }>;
-            return cloneElement(el, {
-              key: "dup-" + i,
-              "aria-hidden": true,
-              children: Children.map(el.props.children, hideFromKeyboard),
-            } as Partial<typeof el.props>);
-          })
+        ? Array.from({ length: copies }, (_, c) =>
+            order.map((i) => {
+              const item = items[i];
+              if (!isValidElement(item)) return item;
+              const el = item as React.ReactElement<{ children?: ReactNode }>;
+              return cloneElement(el, {
+                key: "dup-" + c + "-" + i,
+                "aria-hidden": true,
+                children: Children.map(el.props.children, hideFromKeyboard),
+              } as Partial<typeof el.props>);
+            }),
+          )
         : null}
     </ul>
   );
