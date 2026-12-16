@@ -64,8 +64,16 @@ export function RotatingList({ children, className, label }: { children: ReactNo
       }
       if (holding) onPointerUp();
     };
-    const onFocusIn = () => {
-      focused = true;
+    const onFocusIn = (e: FocusEvent) => {
+      // Only keyboard focus pauses; a tap/click also focuses the link but should resume after the pause.
+      const t = e.target as HTMLElement | null;
+      let visible = true;
+      try {
+        visible = Boolean(t?.matches(":focus-visible"));
+      } catch {
+        visible = true;
+      }
+      focused = visible;
     };
     const onFocusOut = () => {
       focused = false;
