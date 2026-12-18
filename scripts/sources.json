@@ -390,10 +390,64 @@
       "handle": "vocalon_oki",
       "name": "VOCAL ON!!",
       "kind": "organizer"
+    },
+    {
+      "handle": "dc_anison",
+      "name": "DCアニソンNight",
+      "kind": "casual-organizer"
+    },
+    {
+      "handle": "7th_Trigger_0",
+      "name": "7th Trigger@10/31六本木MAHARAJA ANNEX",
+      "kind": "casual-organizer"
+    },
+    {
+      "handle": "AniClover",
+      "name": "AniClover 🍀",
+      "kind": "casual-organizer"
+    },
+    {
+      "handle": "dennoubattle",
+      "name": "電脳一舞踏会",
+      "kind": "casual-organizer"
+    },
+    {
+      "handle": "ZEROTOKYO_JAPAN",
+      "name": "ZEROTOKYO",
+      "kind": "casual-venue"
+    },
+    {
+      "handle": "j_junglegorilla",
+      "name": "junglegorilla_jack",
+      "kind": "casual-venue"
+    },
+    {
+      "handle": "clubasia_tokyo",
+      "name": "club asia｜CLUB",
+      "kind": "casual-venue"
     }
   ],
   "xQuery": {
     "suffix": " -is:retweet",
     "maxLength": 512
-  }
+  },
+  "casualXQueries": [
+    {
+      "label": "アニソンナイト/ボカロナイト/パーティー",
+      "query": "(アニソンナイト OR ボカロナイト OR アニソンパーティー OR ボカロパーティー OR \"ANISON NIGHT\" OR \"ANISON PARTY\") -is:retweet lang:ja"
+    },
+    {
+      "label": "一般クラブ × アニソン/ボカロ/VTuber",
+      "query": "(アニソン OR ボカロ OR VTuber OR サブカル) (DJ OR クラブ) (WOMB OR clubasia OR ZEROTOKYO OR CAMELOT OR WARP OR JOULE OR PICCADILLY OR ORCA OR \"R LOUNGE\" OR CIRCUS OR MAHARAJA) -is:retweet lang:ja"
+    },
+    {
+      "label": "LivePocket/TIGET のアニソン・ボカロDJ",
+      "query": "(livepocket OR tiget.net OR zaiko) (アニソン OR ボカロ OR アニクラ OR ボカクラ OR VTuber OR サブカル) DJ -is:retweet lang:ja"
+    },
+    {
+      "label": "J-POP×アニソン/初心者向け/サブカルDJ",
+      "query": "(\"J-POP×アニソン\" OR \"J-POP＆アニソン\" OR \"J-POP&アニソン\" OR \"JPOP×アニソン\" OR 初心者 OR サブカルDJ OR \"声優 DJ\") (アニソン OR ボカロ OR サブカル) DJ -is:retweet lang:ja -募集"
+    }
+  ],
+  "_casualNote": "カジュアル寄りのオタク向けクラブ/DJイベント用。casualXQueries は --print-x-queries で表示される（X API 検索はスクリプト外で実行）。チケットサイト（LivePocket は word= 検索がほぼ効かない、TIGET は q[words]= で検索できるが歌ライブ中心、Zaiko は結果がほぼ無い、iFLYER は JS 描画、PassMarket はサービス終了）と一般クラブの予定ページ（WOMB は埋め込み JSON で解析可だが直近にアニメ系なし、ZEROTOKYO/CIRCUS/UNIT/WARP/JOULE は解析可だがアニメ系なし、ORCA は予定が JS、ATOM は店舗ページのみ、PICCADILLY はディナーショー、clubasia・CAMELOT・渋谷WWW は取得不可）は、アニメ系イベントを安定して返さないため venues に入れていない。"
 }

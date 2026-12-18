@@ -3,7 +3,7 @@
 //
 //   node scripts/crawl-sources.mjs                  会場予定 + TwiPla を取得し、本番DBに無い候補だけ ingest/crawl-candidates.json に書く
 //   node scripts/crawl-sources.mjs --json           同じ処理のあと、結果全体を JSON で stdout に出す
-//   node scripts/crawl-sources.mjs --print-x-queries  sources.json の xAccounts から from: 検索クエリ（分割済み）を出す
+//   node scripts/crawl-sources.mjs --print-x-queries  sources.json の xAccounts から from: 検索クエリ（分割済み）と casualXQueries（カジュアル系）を出す
 //   node scripts/crawl-sources.mjs --print-x-queries --json   同クエリを JSON で出す
 //   オプション: --today=YYYY-MM-DD（テスト用）, --no-db（DB 照合なし）, --max-seconds=25
 //
@@ -583,10 +583,13 @@ async function main() {
 
   if (flag("--print-x-queries")) {
     const { handles, queries } = buildXQueries(sources);
-    if (flag("--json")) console.log(JSON.stringify({ accounts: handles.length, queries }, null, 2));
+    const casual = (sources.casualXQueries || []).map((q) => (typeof q === "string" ? { label: "", query: q } : q)).filter((q) => q && q.query);
+    if (flag("--json")) console.log(JSON.stringify({ accounts: handles.length, queries, casualXQueries: casual }, null, 2));
     else {
       console.log("X accounts: " + handles.length + ", queries: " + queries.length);
       queries.forEach((q, i) => console.log("[" + (i + 1) + "] (" + q.length + " chars) " + q));
+      console.log("Casual X queries: " + casual.length);
+      casual.forEach((q, i) => console.log("[C" + (i + 1) + "] " + (q.label ? q.label + ": " : "") + q.query));
     }
     return;
   }
