@@ -205,7 +205,8 @@ function kanaToRomaji(text: string) {
 /** Loose comparable form: romaji, letters only, long vowels collapsed, no spaces. */
 export function looseTitle(title: string): string {
   let t = kanaToRomaji(title.normalize("NFKC").toLowerCase());
-  t = t.replace(/[^a-z0-9]+/g, "");
+  // Keep kanji: dropping them made "アニクラ高取" collapse to "anikura" and match "アニクラLINK".
+  t = t.replace(/[^a-z0-9\u3400-\u9fff\u3005]+/g, "");
   t = t.replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u").replace(/aa/g, "a").replace(/ee/g, "e").replace(/ii/g, "i");
   t = t.replace(/l/g, "r");
   return t;
