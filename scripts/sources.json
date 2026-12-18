@@ -425,6 +425,56 @@
       "handle": "clubasia_tokyo",
       "name": "club asia｜CLUB",
       "kind": "casual-venue"
+    },
+    {
+      "handle": "MOGRAstaff",
+      "name": "秋葉原MOGRA 公式",
+      "area": "秋葉原"
+    },
+    {
+      "handle": "xpanpandax",
+      "name": "DJこころ（#水なん）",
+      "area": "秋葉原"
+    },
+    {
+      "handle": "Abushow",
+      "name": "あぶ少（#あぶしょーの宴）",
+      "area": "渋谷"
+    },
+    {
+      "handle": "BunGeee_",
+      "name": "BunGeee☆（大阪アニソン&J-POP）",
+      "area": "大阪"
+    },
+    {
+      "handle": "ea_dj_",
+      "name": "えあ（#ボカイフ / オールジャンル×アニソン）",
+      "area": "東京・大阪"
+    },
+    {
+      "handle": "DJ_caesar_AKIBA",
+      "name": "DJシーザー（ALL GENRE / J-POP / ANIME）",
+      "area": "東京"
+    },
+    {
+      "handle": "Inuzaki_maru",
+      "name": "イヌザキ（#Party行為 / #Sωitch）",
+      "area": "東京"
+    },
+    {
+      "handle": "soloship_info",
+      "name": "SoloShip 公式",
+      "area": "東京"
+    },
+    {
+      "handle": "mystletainn_",
+      "name": "トルティン（#ミューホリ / #バナナな人々）",
+      "area": "東京"
+    },
+    {
+      "handle": "nochi_or",
+      "name": "#のちおあ 公式",
+      "area": "渋谷"
     }
   ],
   "xQuery": {
@@ -454,5 +504,11 @@
     }
   ],
   "_casualNote": "カジュアル寄りのオタク向けクラブ/DJイベント用。casualXQueries は --print-x-queries で表示される（X API 検索はスクリプト外で実行）。チケットサイト（LivePocket は word= 検索がほぼ効かない、TIGET は q[words]= で検索できるが歌ライブ中心、Zaiko は結果がほぼ無い、iFLYER は JS 描画、PassMarket はサービス終了）と一般クラブの予定ページ（WOMB は埋め込み JSON で解析可だが直近にアニメ系なし、ZEROTOKYO/CIRCUS/UNIT/WARP/JOULE は解析可だがアニメ系なし、ORCA は予定が JS、ATOM は店舗ページのみ、PICCADILLY はディナーショー、clubasia・CAMELOT・渋谷WWW は取得不可）は、アニメ系イベントを安定して返さないため venues に入れていない。",
-  "_allGenreNote": "オールジャンル・ALL MIX・OPEN FORMAT・J-POP系でも、アニソン/オタク系DJが複数出演していれば対象。R LOUNGE と club JB'S の genreFilter は、そうした予定を落とさず lineupCheck 付きの候補として残す。"
+  "_allGenreNote": "オールジャンル・ALL MIX・OPEN FORMAT・J-POP系でも、アニソン/オタク系DJが複数出演していれば対象。R LOUNGE と club JB'S の genreFilter は、そうした予定を落とさず lineupCheck 付きの候補として残す。",
+  "includeRetweetsXQueries": [
+    {
+      "label": "shgnzr 告知・RT・引用ウォッチ（-is:retweet 禁止／必ず公式・主催ポストで登録しサイト上に @shgnzr を出さない）",
+      "query": "from:shgnzr"
+    }
+  ]
 }

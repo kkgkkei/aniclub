@@ -114,3 +114,14 @@ DATABASE_URL='postgres://…' npm run ingest -- events.json
 - DJのいないライブ・コンサート、カラオケ、アニメ系と関係ない EDM/ヒップホップは対象外。
 - `npm run crawl` は、渋谷R LOUNGE と 名古屋 club JB'S の予定のうち、アニメ系ではないがオールジャンル等に当たるものを落とさず、`lineupCheck` 付きの候補として `ingest/crawl-candidates.json` に残す。登録前に出演者を確認する。
 - カジュアル系の X 検索は `scripts/sources.json` の `casualXQueries`。`node scripts/crawl-sources.mjs --print-x-queries` で表示される。
+
+## `@shgnzr` の告知・拡散（RT・引用）ウォッチ
+
+- `@shgnzr` が X 上で告知・引用・リポスト（拡散）している開催予定イベントは**漏れなく収集対象**にする（アニソン／ボカロ等のキーワードが本文に無い回やオールジャンル回も含む）。
+- `scripts/sources.json` の `includeRetweetsXQueries`（`from:shgnzr`、**`-is:retweet` を付けない**）を巡回に含め、必要に応じて `getUserPosts` 等でタイムライン（RT・引用含む）を確認する。
+- **最重要ルール（非表示）:** サイト上には `@shgnzr` のアカウント名・ハンドル・アイコン・ポスト本文・画像を一切表示しない。`@shgnzr` 経由で見つけたイベントは、必ず**イベント公式・主催者・会場・共演者の告知ポスト**（RT元・引用元または公式アカウントの告知）を `sourceUrl` / `post` / `flyerUrl` に使って登録する。
+
+## 出演者（DJ）ロースター照合によるオールジャンル検出
+
+- `npm run crawl` は DB の既存イベントから複数回出演しているアニソン/オタク系DJ一覧を自動で組み立て、会場スケジュール（渋谷R LOUNGE / 名古屋 club JB'S 等）の出演者欄と照合する。
+- 既知のアニソン系DJが複数名一致したオールジャンル候補には `matchedAnisonDjs` が付き、`lineupCheck` が `HIT (...)` として優先確認対象になる。

@@ -228,12 +228,15 @@ function parseRlounge(html) {
     const dm = /(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(stripTags(h[1]));
     if (!dm) continue;
     const floor = /\d{1,2}F/.exec(stripTags(h[1]));
-    const g = /GENRE\s*[:：]\s*([^\n<]*)/.exec(decodeEntities(a[1].replace(/<br\s*\/?>/gi, "\n")));
+    const plain = decodeEntities(a[1].replace(/<br\s*\/?>/gi, "\n"));
+    const g = /GENRE\s*[:：]\s*([^\n<]*)/.exec(plain);
+    const lineupText = clean(stripTags(plain));
     out.push({
       eventDate: ymd(dm[1], dm[2], dm[3]),
       title: clean(stripTags(h[2])),
       venue: "渋谷R LOUNGE" + (floor ? " " + floor[0] : ""),
       genre: g ? clean(g[1]) : "",
+      lineupText,
     });
   }
   return out;
@@ -249,7 +252,7 @@ function parseJbs(html) {
     if (!d || !t) continue;
     const body = clean(stripTags(b ? b[1] : ""));
     const g = /GENRE:\s*(.*?)(?:\s+PRICE:|$)/.exec(body);
-    out.push({ eventDate: ymd(d[1], months[d[2].toLowerCase()], d[3]), title: clean(stripTags(t[1])), genre: g ? g[1].trim() : "", url: decodeEntities(a[1]) });
+    out.push({ eventDate: ymd(d[1], months[d[2].toLowerCase()], d[3]), title: clean(stripTags(t[1])), genre: g ? g[1].trim() : "", lineupText: body, url: decodeEntities(a[1]) });
   }
   return out;
 }
@@ -368,6 +371,7 @@ async function crawlVenue(v, today) {
       sourceType: "venue",
       sourceId: v.id,
       ...(r.genre ? { genre: r.genre } : {}),
+      ...(r.lineupText ? { _lineupText: r.lineupText } : {}),
       ...(v.genreFilter === "anime" && !animeHit && allGenreHit ? { lineupCheck: "all-genre: アニソン/オタク系DJが複数出演していれば対象" } : {}),
       ...(r.ticketUrl ? { ticketUrl: r.ticketUrl } : {}),
     });
@@ -454,20 +458,20 @@ async function loadDbEvents(today) {
   if (!url) {
     const { createClient } = await import("@libsql/client");
     const db = createClient({ url: "file:" + path.join(ROOT, "data", "anikura.db") });
-    const res = await db.execute({ sql: "select event_date, title, venue, source_url, ticket_url, description, post_text from events where event_date >= ?", args: [today] });
+    const res = await db.execute({ sql: "select event_date, title, venue, source_url, ticket_url, description, post_text, djs from events where event_date >= ?", args: [today] });
     return { rows: res.rows, target: "local SQLite" };
   }
   const host = new URL(url).hostname;
   if (host.endsWith(".neon.tech") && process.env.ANICLUB_DB_HTTP !== "0") {
     const { neon } = await import("@neondatabase/serverless");
     const sql = neon(url);
-    const rows = await sql`select event_date, title, venue, source_url, ticket_url, description, post_text from events where event_date >= ${today}`;
+    const rows = await sql`select event_date, title, venue, source_url, ticket_url, description, post_text, djs from events where event_date >= ${today}`;
     return { rows, target: "Neon HTTP" };
   }
   const { default: postgres } = await import("postgres");
   const sql = postgres(url, { max: 1 });
   try {
-    const rows = await sql`select event_date, title, venue, source_url, ticket_url, description, post_text from events where event_date >= ${today}`;
+    const rows = await sql`select event_date, title, venue, source_url, ticket_url, description, post_text, djs from events where event_date >= ${today}`;
     return { rows, target: "Postgres" };
   } finally {
     await sql.end();
@@ -589,12 +593,15 @@ async function main() {
   if (flag("--print-x-queries")) {
     const { handles, queries } = buildXQueries(sources);
     const casual = (sources.casualXQueries || []).map((q) => (typeof q === "string" ? { label: "", query: q } : q)).filter((q) => q && q.query);
-    if (flag("--json")) console.log(JSON.stringify({ accounts: handles.length, queries, casualXQueries: casual }, null, 2));
+    const rtQueries = (sources.includeRetweetsXQueries || []).map((q) => (typeof q === "string" ? { label: "", query: q } : q)).filter((q) => q && q.query);
+    if (flag("--json")) console.log(JSON.stringify({ accounts: handles.length, queries, casualXQueries: casual, includeRetweetsXQueries: rtQueries }, null, 2));
     else {
       console.log("X accounts: " + handles.length + ", queries: " + queries.length);
       queries.forEach((q, i) => console.log("[" + (i + 1) + "] (" + q.length + " chars) " + q));
       console.log("Casual X queries: " + casual.length);
       casual.forEach((q, i) => console.log("[C" + (i + 1) + "] " + (q.label ? q.label + ": " : "") + q.query));
+      console.log("Include-RT X queries (DO NOT add -is:retweet): " + rtQueries.length);
+      rtQueries.forEach((q, i) => console.log("[RT" + (i + 1) + "] " + (q.label ? q.label + ": " : "") + q.query));
     }
     return;
   }
@@ -633,6 +640,18 @@ async function main() {
       merged.push({ ...ev, alsoFoundAt: [] });
     }
   }
+  // Build known anison/otaku DJ roster from DB (DJs appearing >=2 times, name >=2 chars)
+  const djFreq = new Map();
+  for (const r of db.rows) {
+    for (const raw of String(r.djs || "").split(/[\n/／、,・]+/)) {
+      const name = raw.replace(/\([^)]*\)|（[^）]*）/g, "").replace(/^(?:DJ|VJ)\s+/i, "").trim();
+      if (name.length >= 2 && name.length <= 24 && !/^(and more|tba|guest|live|dj|vj|mc|all|etc|\d+)$/i.test(name)) {
+        djFreq.set(name, (djFreq.get(name) || 0) + 1);
+      }
+    }
+  }
+  const knownDjs = [...djFreq.entries()].filter(([, n]) => n >= 2).map(([name]) => name);
+
   const candidates = [];
   let alreadyInDb = 0;
   for (const c of merged) {
@@ -640,7 +659,16 @@ async function main() {
     const byUrl = [...ids].some((id) => existingTwipla.has(id));
     const byTitle = existing.some((e) => (e.date === c.eventDate && sameTitle(e.title, c.title)) || (dayDiff(e.date, c.eventDate) === 1 && sameCore(e.title, c.title)));
     if (byUrl || byTitle) { alreadyInDb++; continue; }
-    candidates.push(c);
+    const { _lineupText, ...rest } = c;
+    if (_lineupText && knownDjs.length) {
+      const low = _lineupText.toLowerCase();
+      const matched = knownDjs.filter((d) => low.includes(d.toLowerCase())).slice(0, 12);
+      if (matched.length) rest.matchedAnisonDjs = matched;
+      if (matched.length >= 2 && rest.lineupCheck) {
+        rest.lineupCheck = "HIT (" + matched.length + " known anison DJs matched: " + matched.join(", ") + ")";
+      }
+    }
+    candidates.push(rest);
   }
   candidates.sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.title.localeCompare(b.title, "ja"));
 
@@ -656,6 +684,7 @@ async function main() {
     netNewCount: candidates.length,
     candidates,
     xQueries: buildXQueries(sources).queries,
+    includeRetweetsXQueries: (sources.includeRetweetsXQueries || []).map((q) => (typeof q === "string" ? q : q.query)),
   };
   mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   writeFileSync(OUT_FILE, JSON.stringify(output, null, 2) + "\n");
