@@ -1,0 +1,399 @@
+{
+  "_comment": "animeclubch_ 3本立てクロールの取得元。scripts/crawl-sources.mjs が読む。venues は実際に予定が解析できたページだけ。X アカウントは X API で存在と表示名を確認済み。",
+  "venues": [
+    {
+      "id": "mogra",
+      "name": "MOGRA",
+      "venue": "秋葉原MOGRA",
+      "region": "関東",
+      "parser": "mogra",
+      "url": "https://club-mogra.jp/event/",
+      "monthsAhead": 2,
+      "note": "月間カレンダー /event/ と /YYYY/MM/。1日に複数イベントがある日は <br> 区切り"
+    },
+    {
+      "id": "nagomix",
+      "name": "nagomix",
+      "venue": "nagomix渋谷",
+      "region": "関東",
+      "parser": "nagomix",
+      "url": "https://nagomix.co.jp/schedule/",
+      "monthsAhead": 2,
+      "note": "The Events Calendar の data-tribejson。翌月以降は /schedule/YYYY-MM/"
+    },
+    {
+      "id": "barguild",
+      "name": "Bar Guild（大阪日本橋）",
+      "venue": "日本橋BAR Guild",
+      "region": "関西",
+      "parser": "utoya",
+      "url": "https://events.exam-sys.co.jp/api/schedule",
+      "pageUrl": "https://barguild.com/#schedule",
+      "venueMap": {
+        "BarGuild": "日本橋BAR Guild",
+        "ギルドネオ": "ギルドネオ（大阪日本橋）"
+      },
+      "note": "barguild.com の予定は UTOYA (events.exam-sys.co.jp) の JSON で配信。bar-guild.com は別のコンカフェチェーンで予定なし"
+    },
+    {
+      "id": "tsukiyume",
+      "name": "月あかり夢てらす",
+      "venue": "月あかり夢てらす",
+      "region": "関東",
+      "parser": "fccalendar",
+      "url": "https://www.tsukiyume.com/calendar_layout.php",
+      "monthsAhead": 2,
+      "note": "翌月以降は calendar/render.php へ POST（ページ内コメントの FCCalendar トークンを使う）。BAR営業・貸切は除外"
+    },
+    {
+      "id": "milulari",
+      "name": "なんばMILULARI",
+      "venue": "なんばMILULARI",
+      "region": "関西",
+      "parser": "gcal-ics",
+      "url": "https://calendar.google.com/calendar/ical/milulari.calendar%40gmail.com/public/basic.ics",
+      "pageUrl": "https://www.milulari.com/schedule.html",
+      "note": "公開 Google カレンダーの ICS。先頭の 【昼L】 などはフロア記号なので外す。ホールレンタルは除外"
+    },
+    {
+      "id": "rlounge",
+      "name": "渋谷R LOUNGE",
+      "venue": "渋谷R LOUNGE",
+      "region": "関東",
+      "parser": "rlounge",
+      "url": "https://rlounge.jp/schedule.html",
+      "monthsAhead": 1,
+      "encoding": "shift_jis",
+      "genreFilter": "anime",
+      "note": "Shift_JIS。翌月は ?type=&date=YYYY-MM-18。ヒップホップ等が混ざるので GENRE が ANIME/VOCALOID/Vtuber/A-POP かタイトルにアニメ系語があるものだけ"
+    },
+    {
+      "id": "jbs",
+      "name": "名古屋 club JB'S",
+      "venue": "club JB'S",
+      "region": "東海",
+      "parser": "jbs",
+      "url": "https://club-jbs.jp/schedule/",
+      "genreFilter": "anime",
+      "note": "GENRE: が載っている。アニメ系だけ残す"
+    },
+    {
+      "id": "alchemist",
+      "name": "秋葉原あるけみすと",
+      "venue": "秋葉原あるけみすと",
+      "region": "関東",
+      "parser": "simcal",
+      "url": "https://alchemi.bar/event/",
+      "note": "Simple Calendar。表示中の月だけ（翌月は JS 読み込み）"
+    },
+    {
+      "id": "iv-akiba",
+      "name": "IV AKIHABARA",
+      "venue": "IV AKIHABARA",
+      "region": "関東",
+      "parser": "iv",
+      "url": "https://iv-akiba.com/schedule",
+      "note": "月間カレンダーの各日ツールチップ（M/D(曜) と DAY/NIGHT のタイトル）。表示中の月だけ。バー営業・CLOSE は除外"
+    }
+  ],
+  "excludedVenues": [
+    {
+      "name": "アニソンバーギルド",
+      "url": "https://bar-guild.com/schedule/",
+      "reason": "コンカフェチェーンの店舗紹介ページで、イベント予定が無い（大阪日本橋の Bar Guild とは別）"
+    },
+    {
+      "name": "新宿azito",
+      "url": "https://sinjuku-azito.com/schedule/",
+      "reason": "埋め込み Google カレンダーの公開 ICS は 2019 年で更新が止まっている"
+    },
+    {
+      "name": "ANTHEM AKIBA",
+      "url": "https://anthemakiba.com/schedule",
+      "reason": "予定一覧が JS で後から読み込まれ、HTML に予定が入っていない（トップは直近3日分のみ）"
+    },
+    {
+      "name": "MIRAI NAGOYA",
+      "url": "https://miraipj.com/",
+      "reason": "サイトに予定表が無い"
+    }
+  ],
+  "twiplaQueries": [
+    {
+      "keyword": "アニクラ",
+      "pages": 8
+    },
+    {
+      "keyword": "ボカクラ",
+      "pages": 5
+    },
+    {
+      "keyword": "アニソンDJ",
+      "pages": 5
+    },
+    {
+      "keyword": "ボカロDJ",
+      "pages": 2
+    },
+    {
+      "keyword": "VTuber",
+      "pages": 4
+    },
+    {
+      "keyword": "ボカロ",
+      "pages": 3
+    }
+  ],
+  "_twiplaNote": "検索 URL は https://twipla.jp/events/search/keyword~<keyword>（?q= は検索されず全件一覧になる）。'VTuber DJ' と 'ブイクラ' は 0 件だったので 'VTuber' を使う。",
+  "xAccounts": [
+    {
+      "handle": "shgnzr",
+      "name": "⧉そーがないざー/𝘀𝗼𝗵𝗴𝗮𝗻𝗶𝘇𝗲𝗿",
+      "kind": "dj"
+    },
+    {
+      "handle": "mirror_nation",
+      "name": "mirror（みらー）",
+      "kind": "dj"
+    },
+    {
+      "handle": "ANITURBO_INFO",
+      "name": "HYPERTURBO -ハイパーターボ-",
+      "kind": "organizer"
+    },
+    {
+      "handle": "otoochan",
+      "name": "OTOOCHAN。/ お父ちゃん。",
+      "kind": "dj"
+    },
+    {
+      "handle": "tkymsandayo",
+      "name": "たかやま",
+      "kind": "dj"
+    },
+    {
+      "handle": "r__sud",
+      "name": "丸井リサ(りさまる)⭕️",
+      "kind": "dj"
+    },
+    {
+      "handle": "anicafe_raizeen",
+      "name": "★アニソンDJ-club雷神★",
+      "kind": "venue"
+    },
+    {
+      "handle": "tsukiyume_info",
+      "name": "月あかり夢てらす",
+      "kind": "venue"
+    },
+    {
+      "handle": "milulari",
+      "name": "なんばMILULARI(ミルラリ)",
+      "kind": "venue"
+    },
+    {
+      "handle": "nagomix0824",
+      "name": "nagomix渋谷",
+      "kind": "venue"
+    },
+    {
+      "handle": "alchemi_info",
+      "name": "アニソンDJBARあるけみすと",
+      "kind": "venue"
+    },
+    {
+      "handle": "barguild_info",
+      "name": "ギル子@Barguild公式アカウント",
+      "kind": "venue"
+    },
+    {
+      "handle": "GuildNeo",
+      "name": "GUILDNEO ギルドネオ",
+      "kind": "venue"
+    },
+    {
+      "handle": "azito_sinjuku",
+      "name": "新宿azito",
+      "kind": "venue"
+    },
+    {
+      "handle": "Rlounge_",
+      "name": "RLounge_TOKYO",
+      "kind": "venue"
+    },
+    {
+      "handle": "iv_akihabara",
+      "name": "IV AKIHABARA アイヴィーアキハバラ",
+      "kind": "venue"
+    },
+    {
+      "handle": "anthemakiba",
+      "name": "ANTHEM AKIBA【アンセムアキバ】",
+      "kind": "venue"
+    },
+    {
+      "handle": "clubjbs",
+      "name": "CLUB JB'S Nagoya, Jp",
+      "kind": "venue"
+    },
+    {
+      "handle": "mirai_nagoya_x",
+      "name": "MIRAI NAGOYA",
+      "kind": "venue"
+    },
+    {
+      "handle": "relation_event",
+      "name": "エンターテイメントスペースRELATION",
+      "kind": "venue"
+    },
+    {
+      "handle": "AsagayaDrift",
+      "name": "ASAGAYA DRIFT",
+      "kind": "venue"
+    },
+    {
+      "handle": "section9____",
+      "name": "Section9沼袋",
+      "kind": "venue"
+    },
+    {
+      "handle": "beck_akiba",
+      "name": "BECKアキバ ( ベックアキバ )",
+      "kind": "venue"
+    },
+    {
+      "handle": "bar_necco",
+      "name": "necco",
+      "kind": "venue"
+    },
+    {
+      "handle": "eldysendai",
+      "name": "El-Dy",
+      "kind": "venue"
+    },
+    {
+      "handle": "adamas_dining",
+      "name": "ADAMAS",
+      "kind": "venue"
+    },
+    {
+      "handle": "vocaloidclub_jp",
+      "name": "都内近郊ボカクラスケジュール",
+      "kind": "schedule"
+    },
+    {
+      "handle": "anisondisco",
+      "name": "アニソンディスコ",
+      "kind": "organizer"
+    },
+    {
+      "handle": "avolutiontokyo",
+      "name": "えぼりゅ【公式アカウント】",
+      "kind": "organizer"
+    },
+    {
+      "handle": "misonoanigods",
+      "name": "アニごっつ！",
+      "kind": "organizer"
+    },
+    {
+      "handle": "nbmas_dj",
+      "name": "New Beat M@STER",
+      "kind": "organizer"
+    },
+    {
+      "handle": "parkbeatstyo",
+      "name": "PARK BEATS",
+      "kind": "organizer"
+    },
+    {
+      "handle": "psychro_info",
+      "name": "さいくろ！-PSYCHRO!-",
+      "kind": "organizer"
+    },
+    {
+      "handle": "unite_notes",
+      "name": "UNITE NOTES Official",
+      "kind": "organizer"
+    },
+    {
+      "handle": "vmode_dj",
+      "name": "V mode",
+      "kind": "organizer"
+    },
+    {
+      "handle": "onecin_dj",
+      "name": "ONLY ONE シンデレラ #ONEシン",
+      "kind": "organizer"
+    },
+    {
+      "handle": "vocaloidold39",
+      "name": "ボカロ老人会公式",
+      "kind": "organizer"
+    },
+    {
+      "handle": "bari_voca",
+      "name": "ばりボカ！公式",
+      "kind": "organizer"
+    },
+    {
+      "handle": "animebreak_knzw",
+      "name": "【アニメブレイク】公式アカウント",
+      "kind": "organizer"
+    },
+    {
+      "handle": "iniciemotion",
+      "name": "イニシエモーション~IniciEmotion~公式アカウント",
+      "kind": "organizer"
+    },
+    {
+      "handle": "df2freaks",
+      "name": "ニジゲンフリークス",
+      "kind": "organizer"
+    },
+    {
+      "handle": "bokuani_ll",
+      "name": "僕らはアニクラのなかで #ボクアニ",
+      "kind": "organizer"
+    },
+    {
+      "handle": "soundrampage",
+      "name": "Sound Rampage#音暴",
+      "kind": "organizer"
+    },
+    {
+      "handle": "happycharm8",
+      "name": "Happy charm〜はぴちゃ〜",
+      "kind": "organizer"
+    },
+    {
+      "handle": "vocachiba_247",
+      "name": "Vocation Chiba #ボカチバ",
+      "kind": "organizer"
+    },
+    {
+      "handle": "y_ani_kogyo",
+      "name": "山口アニクラ工業",
+      "kind": "organizer"
+    },
+    {
+      "handle": "soda_event",
+      "name": "SODA",
+      "kind": "organizer"
+    },
+    {
+      "handle": "animaru_2016",
+      "name": "あに◯運営委員会",
+      "kind": "organizer"
+    },
+    {
+      "handle": "vocalon_oki",
+      "name": "VOCAL ON!!",
+      "kind": "organizer"
+    }
+  ],
+  "xQuery": {
+    "suffix": " -is:retweet",
+    "maxLength": 512
+  }
+}

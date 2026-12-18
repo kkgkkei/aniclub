@@ -261,12 +261,20 @@ export function similarTitle(a: string, b: string): boolean {
   if (!la || !lb) return false;
   if (la === lb) return true;
   const [short, long] = la.length <= lb.length ? [la, lb] : [lb, la];
-  if (short.length >= 4 && long.includes(short) && short.length / long.length >= 0.5) return true;
-  if (dice(la, lb) >= 0.75) return true;
+  // A bare generic name ("アニクラ", "ボカクラ") is contained in every event that starts with
+  // that word, so by itself it is not evidence of the same event ("アニクラ" vs "アニクラLINK").
+  const generic = new Set(["anikura", "bokakura", "buikura", "anisondj", "bokarodj", "djevent", "djparty", "djibento"]);
+  if (
+    short.length >= 4 &&
+    !generic.has(short) &&
+    long.includes(short) &&
+    short.length / long.length >= 0.5
+  ) return true;
+  if (dice(la, lb) >= 0.75 && !generic.has(short)) return true;
   // Kana spelling vs. Latin spelling of the same name (パークビーツ / PARK BEATS): compare consonant skeletons.
   if (hasKana(a) !== hasKana(b)) {
     const sa = skeleton(la), sb = skeleton(lb);
-    if (sa.length >= 4 && sa === sb) return true;
+    if (sa.length >= 4 && sa === sb && !generic.has(short)) return true;
   }
   return false;
 }

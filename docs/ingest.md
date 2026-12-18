@@ -95,3 +95,14 @@ DATABASE_URL='postgres://…' npm run ingest -- events.json
 ## 重複の判定
 
 同じ日付で、タイトルが似ている（大文字小文字・全角半角・かな/ローマ字表記の違い、vol. などの回番号を無視、片方がもう片方を含む）場合は同じイベントとみなし、新規追加せず既存の行の空欄だけを埋める。結果は ~ merged として表示される。回番号が両方にあって異なる場合（Vol.50 と Vol.51）は別イベント扱い。
+
+## 3本立てクロール（候補集め）
+
+`npm run crawl`（= `node scripts/crawl-sources.mjs`）で、会場のスケジュール・ツイプラのキーワード検索から今日（JST）以降のイベントを集め、DB にまだ無いものだけを `ingest/crawl-candidates.json` に書き出します（DB は読み取りのみ、`ingest/` は git 管理外）。
+
+- 取得元の一覧は `scripts/sources.json`。`venues` はスケジュールを取得・解析できる会場（MOGRA、nagomix、Bar Guild（大阪日本橋）、月あかり夢てらす、なんばMILULARI、渋谷R LOUNGE、名古屋 club JB'S、秋葉原あるけみすと、IV AKIHABARA）、`twiplaQueries` はツイプラ検索キーワード（アニクラ、ボカクラ、アニソンDJ、ボカロDJ、VTuber、ボカロ）、`xAccounts` は X API で実在を確認した会場・主催者・DJ のアカウントです。
+- 1取得あたりのタイムアウトは8秒、全体は約25秒で打ち切ります。取得元ごとのエラーはその取得元だけに表示し、他は続けます。
+- DB との照合は同じ日付＋正規化タイトル、または URL（ツイプラのイベントID）で行い、照合結果と取得元ごとの件数を表示します。候補は登録前に人が確認し、上の形式の JSON にして `npm run ingest` で反映してください。
+- `node scripts/crawl-sources.mjs --print-x-queries` で、`xAccounts` から作った X 検索クエリ（`from:… OR …`、512文字以内に分割）を表示します。`--json` で結果全体を標準出力へ、`--no-db` で DB 照合を省略、`--today=YYYY-MM-DD` で基準日を指定できます。
+
+重複判定の補足: タイトルの一部一致では、漢字を落とさずに比べます（「アニクラLINK」と「アニクラ高取」は別イベント）。また、片方が「アニクラ」「ボカクラ」のような一般的な名前だけの場合は、それが含まれるだけでは同じイベントとみなしません。

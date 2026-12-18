@@ -15,7 +15,8 @@
     "start": "next start",
     "lint": "eslint",
     "validate:ics": "node scripts/validate-ics.mjs",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs",
+    "crawl": "node scripts/crawl-sources.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
