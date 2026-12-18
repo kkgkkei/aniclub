@@ -106,3 +106,11 @@ DATABASE_URL='postgres://…' npm run ingest -- events.json
 - `node scripts/crawl-sources.mjs --print-x-queries` で、`xAccounts` から作った X 検索クエリ（`from:… OR …`、512文字以内に分割）を表示します。`--json` で結果全体を標準出力へ、`--no-db` で DB 照合を省略、`--today=YYYY-MM-DD` で基準日を指定できます。
 
 重複判定の補足: タイトルの一部一致では、漢字を落とさずに比べます（「アニクラLINK」と「アニクラ高取」は別イベント）。また、片方が「アニクラ」「ボカクラ」のような一般的な名前だけの場合は、それが含まれるだけでは同じイベントとみなしません。
+
+## カジュアル系・オールジャンルのイベントを含める基準
+
+- タイトルに「アニクラ」「ボカクラ」などが無くても、カジュアル寄りのオタク向けクラブ/DJイベント（アニソンナイト、ボカロナイト、J-POP×アニソン、サブカルDJパーティー、初心者向け、大きめの一般クラブでの開催など）は対象にする。
+- **オールジャンル・ALL MIX・OPEN FORMAT・J-POP系のイベントも、アニソン/オタク系DJが複数出演していれば対象にする**（「オールジャンル、だけどアニソンのDJが複数出てるやつなど」）。出演者は告知ポスト本文、会場スケジュールの DJ / LINE UP 欄、フライヤーの記載で確かめる。複数出演が確認できないものは入れない。
+- DJのいないライブ・コンサート、カラオケ、アニメ系と関係ない EDM/ヒップホップは対象外。
+- `npm run crawl` は、渋谷R LOUNGE と 名古屋 club JB'S の予定のうち、アニメ系ではないがオールジャンル等に当たるものを落とさず、`lineupCheck` 付きの候補として `ingest/crawl-candidates.json` に残す。登録前に出演者を確認する。
+- カジュアル系の X 検索は `scripts/sources.json` の `casualXQueries`。`node scripts/crawl-sources.mjs --print-x-queries` で表示される。

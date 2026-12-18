@@ -447,7 +447,12 @@
     {
       "label": "J-POP×アニソン/初心者向け/サブカルDJ",
       "query": "(\"J-POP×アニソン\" OR \"J-POP＆アニソン\" OR \"J-POP&アニソン\" OR \"JPOP×アニソン\" OR 初心者 OR サブカルDJ OR \"声優 DJ\") (アニソン OR ボカロ OR サブカル) DJ -is:retweet lang:ja -募集"
+    },
+    {
+      "label": "オールジャンル×アニソンDJ（複数出演）",
+      "query": "(オールジャンル OR \"ALL MIX\" OR \"ALL GENRE\" OR \"OPEN FORMAT\" OR オープンフォーマット) DJ (アニソン OR アニクラ OR ボカロ OR サブカル) -is:retweet lang:ja -募集"
     }
   ],
-  "_casualNote": "カジュアル寄りのオタク向けクラブ/DJイベント用。casualXQueries は --print-x-queries で表示される（X API 検索はスクリプト外で実行）。チケットサイト（LivePocket は word= 検索がほぼ効かない、TIGET は q[words]= で検索できるが歌ライブ中心、Zaiko は結果がほぼ無い、iFLYER は JS 描画、PassMarket はサービス終了）と一般クラブの予定ページ（WOMB は埋め込み JSON で解析可だが直近にアニメ系なし、ZEROTOKYO/CIRCUS/UNIT/WARP/JOULE は解析可だがアニメ系なし、ORCA は予定が JS、ATOM は店舗ページのみ、PICCADILLY はディナーショー、clubasia・CAMELOT・渋谷WWW は取得不可）は、アニメ系イベントを安定して返さないため venues に入れていない。"
+  "_casualNote": "カジュアル寄りのオタク向けクラブ/DJイベント用。casualXQueries は --print-x-queries で表示される（X API 検索はスクリプト外で実行）。チケットサイト（LivePocket は word= 検索がほぼ効かない、TIGET は q[words]= で検索できるが歌ライブ中心、Zaiko は結果がほぼ無い、iFLYER は JS 描画、PassMarket はサービス終了）と一般クラブの予定ページ（WOMB は埋め込み JSON で解析可だが直近にアニメ系なし、ZEROTOKYO/CIRCUS/UNIT/WARP/JOULE は解析可だがアニメ系なし、ORCA は予定が JS、ATOM は店舗ページのみ、PICCADILLY はディナーショー、clubasia・CAMELOT・渋谷WWW は取得不可）は、アニメ系イベントを安定して返さないため venues に入れていない。",
+  "_allGenreNote": "オールジャンル・ALL MIX・OPEN FORMAT・J-POP系でも、アニソン/オタク系DJが複数出演していれば対象。R LOUNGE と club JB'S の genreFilter は、そうした予定を落とさず lineupCheck 付きの候補として残す。"
 }

@@ -70,6 +70,7 @@ function isNonEvent(title) {
 }
 
 const ANIME_GENRE = /ANIME|ANISON|A-?POP|VOCALOID|VOCALO|ボカロ|アニソン|アニメ|VTUBER|V-?TUBER|ボーカロイド|アニメソン/i;
+const ALL_GENRE = /ALL\s*GENRE|ALL\s*MIX|ALL\s*GOOD\s*MUSIC|OPEN\s*FORMAT|オールジャンル|オールミックス|クロスオーバー|J-?POP/i;
 const ANIME_TITLE = /アニ|ボカ|ボーカロイド|VOCALOID|VOCALO|ANIME|ANISON|VTUBER|VTuber|アイマス|ラブライブ|東方|プロセカ|学マス|歌ってみた|ボカロ|サブカル|ヲタ|オタ/i;
 
 // ---------- region ----------
@@ -350,7 +351,10 @@ async function crawlVenue(v, today) {
   let filteredGenre = 0;
   for (const r of rows) {
     if (!r.eventDate || r.eventDate < today || isNonEvent(r.title)) continue;
-    if (v.genreFilter === "anime" && !(ANIME_GENRE.test(r.genre || "") || ANIME_TITLE.test(r.title))) { filteredGenre++; continue; }
+    const animeHit = ANIME_GENRE.test(r.genre || "") || ANIME_TITLE.test(r.title);
+    // オールジャンル / ALL MIX / OPEN FORMAT などは、アニソンDJが複数出ていれば対象（docs/ingest.md）。落とさずに lineup 確認用として残す。
+    const allGenreHit = !animeHit && ALL_GENRE.test((r.genre || "") + " " + r.title);
+    if (v.genreFilter === "anime" && !animeHit && !allGenreHit) { filteredGenre++; continue; }
     const venueName = r.venue || v.venue;
     const key = r.eventDate + "|" + r.title.normalize("NFKC").toLowerCase() + "|" + venueName;
     if (seen.has(key)) continue;
@@ -364,6 +368,7 @@ async function crawlVenue(v, today) {
       sourceType: "venue",
       sourceId: v.id,
       ...(r.genre ? { genre: r.genre } : {}),
+      ...(v.genreFilter === "anime" && !animeHit && allGenreHit ? { lineupCheck: "all-genre: アニソン/オタク系DJが複数出演していれば対象" } : {}),
       ...(r.ticketUrl ? { ticketUrl: r.ticketUrl } : {}),
     });
   }
